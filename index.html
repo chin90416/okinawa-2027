@@ -159,35 +159,52 @@
       </section>
 
       <!-- TAB 3: 待買清單 -->
-      <section id="tab-shopping" class="tab-content hidden space-y-4">
-        <div class="card p-4">
-          <h2 class="text-base font-bold text-sky-900 mb-3"><i class="fa-solid fa-cart-shopping text-sky-500 mr-2"></i>新增待買項目</h2>
-          <div class="flex gap-2 mb-2">
-            <input id="shop-name" type="text" placeholder="商品名稱 (例如：沖繩草莓)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
-            <select id="shop-cat" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-sm">
-              <option value="超市/草莓">超市/草莓</option>
-              <option value="好市多">好市多</option>
-              <option value="藥妝">藥妝</option>
-              <option value="伴手禮">伴手禮</option>
-              <option value="小孩用品">小孩用品</option>
-            </select>
-          </div>
-          <div class="flex gap-2">
-            <input id="shop-price" type="number" placeholder="預估日圓 (選填)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
-            <button id="btn-add-shop" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition">新增</button>
+      <section id="tab-shopping" class="tab-content hidden space-y-4 pb-4">
+        <!-- 置頂新增待買項目區 -->
+        <div class="sticky top-[80px] z-20 -mx-4 px-4 pt-2 pb-2 bg-[#f0f9ff]/95 backdrop-blur-md">
+          <div class="card p-3.5 border-sky-200 shadow-md">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <h2 class="text-sm font-bold text-sky-900"><i class="fa-solid fa-cart-shopping text-sky-500 mr-1.5"></i>新增待買項目</h2>
+              <button type="button" id="btn-shop-quick-coupons" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm transition shrink-0">
+                <i class="fa-solid fa-ticket text-[11px]"></i>
+                <span>優惠券</span>
+                <span id="shop-quick-coupon-count" class="bg-white/25 text-white text-[10px] font-mono px-1.5 py-0.2 rounded-full">0</span>
+              </button>
+            </div>
+            <div class="flex gap-2 mb-2">
+              <input id="shop-name" type="text" placeholder="商品名稱 (例如：沖繩草莓)" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <!-- 可輸入、可選擇、可刪除之分類組合框 -->
+              <div id="shop-cat-wrapper" class="relative w-36 shrink-0">
+                <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl focus-within:ring-2 focus-within:ring-sky-500 focus-within:border-sky-400">
+                  <input id="shop-cat" type="text" autocomplete="off" placeholder="分類/地點" class="w-full min-w-0 bg-transparent pl-2.5 pr-1 py-2 text-sm text-slate-800 focus:outline-none" />
+                  <button type="button" id="btn-toggle-shop-cat" aria-label="展開分類選單" class="px-2 py-2 text-slate-400 hover:text-sky-600 shrink-0">
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                  </button>
+                </div>
+                <div id="shop-cat-dropdown" class="hidden absolute right-0 left-0 sm:left-auto sm:w-48 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-30 max-h-56 overflow-y-auto py-1"></div>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2.5 w-24 shrink-0 focus-within:ring-2 focus-within:ring-sky-500">
+                <span class="text-xs font-bold text-slate-400 mr-1">數量</span>
+                <input id="shop-qty" type="number" min="1" value="1" inputmode="numeric" aria-label="購買數量" class="w-full min-w-0 bg-transparent py-2 text-sm font-mono font-bold text-slate-800 text-center focus:outline-none" />
+              </div>
+              <input id="shop-price" type="number" inputmode="numeric" placeholder="預估日圓 (選填)" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <button id="btn-add-shop" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2 rounded-xl text-sm shrink-0 transition">新增</button>
+            </div>
           </div>
         </div>
 
-        <div id="shopping-list" class="space-y-2"></div>
+        <div id="shopping-list" class="space-y-4"></div>
       </section>
 
       <!-- TAB 4: 記帳與分帳 -->
-      <section id="tab-currency" class="tab-content hidden space-y-4">
-        <!-- 置頂總花費卡（台幣大深色為主、日幣小淺色為輔） -->
+      <section id="tab-currency" class="tab-content hidden space-y-4 pb-4">
+        <!-- 置頂總花費卡（台幣大深色為主、日幣小淺色為輔，整合置頂 + 按鈕避免遮擋列表操作鍵） -->
         <div class="sticky top-[80px] z-20 -mx-4 px-4 pt-2 pb-2 bg-[#f0f9ff]/95 backdrop-blur-md">
           <div class="card p-4 border-sky-200 shadow-md space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
+            <div class="flex items-stretch justify-between gap-3">
+              <div class="min-w-0">
                 <div class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
                   <i class="fa-solid fa-wallet text-sky-500"></i>
                   <span>旅遊總花費</span>
@@ -196,9 +213,14 @@
                 <div id="total-twd" class="text-3xl font-extrabold text-slate-900 font-mono tracking-tight mt-1 leading-none">NT$ 0</div>
                 <div id="total-jpy" class="text-xs font-medium text-slate-400 font-mono mt-1.5">日幣合計 ¥0</div>
               </div>
-              <button id="btn-open-rate-calc" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-mono font-bold px-2.5 py-1.5 rounded-xl shrink-0 transition" title="點此開啟匯率換算與記帳">
-                <i class="fa-solid fa-arrow-right-arrow-left text-amber-500 mr-1"></i>1¥ = <span id="rate-display">0.215</span>
-              </button>
+              <div class="flex flex-col items-end justify-between gap-2 shrink-0">
+                <button id="btn-open-rate-calc" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-mono font-bold px-2.5 py-1 rounded-xl transition" title="點此開啟匯率換算與記帳">
+                  <i class="fa-solid fa-arrow-right-arrow-left text-amber-500 mr-1"></i>1¥ = <span id="rate-display">0.215</span>
+                </button>
+                <button id="fab-add-expense" aria-label="新增記帳或換算匯率" title="新增記帳 / 匯率換算" class="w-11 h-11 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-md flex items-center justify-center text-xl transition ring-4 ring-emerald-100">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
             </div>
             <!-- 個人視角即時欠款摘要條 -->
             <div id="my-balance-banner" class="rounded-xl px-3 py-2 text-xs font-bold flex items-center justify-between gap-2 bg-slate-50 text-slate-600 border border-slate-100">
@@ -234,7 +256,7 @@
         <div class="card p-4">
           <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-100">
             <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-receipt text-sky-500 mr-1.5"></i>消費明細</h3>
-            <span class="text-[11px] text-slate-400">點右下角 + 換算或新增</span>
+            <span class="text-[11px] text-slate-400">點上方 + 換算或新增</span>
           </div>
           <div id="expense-list" class="space-y-2.5 text-sm"></div>
         </div>
@@ -256,6 +278,23 @@
           <p class="text-xs text-slate-600 mt-3">
             <strong>中文意思：</strong>不好意思，我是可食用蛋與乳製品的蛋奶素者。不吃肉類、魚類、海鮮（含柴魚與海鮮高湯）、酒精、蔥、蒜、韭菜。請問可以幫我去除這些食材製作嗎？謝謝。
           </p>
+        </div>
+
+        <!-- 優惠券管理入口 -->
+        <div class="card p-4 border border-amber-200 bg-amber-50/40 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-amber-900 flex items-center gap-2">
+              <i class="fa-solid fa-ticket text-amber-500"></i>優惠券管理
+            </h2>
+            <span id="coupon-total-badge" class="text-xs bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-bold">已存 0 張</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            依待買頁分類管理各商店折價／免稅券圖片（自動離線快取），逛街點開待買項目即可一鍵開啟對應商店優惠券。
+          </p>
+          <button id="btn-open-coupons-manager" class="w-full bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-bold py-2.5 px-4 rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-store"></i>
+            <span>開啟優惠券與商店分類管理</span>
+          </button>
         </div>
 
         <!-- 帳號與離線快取狀態 -->
@@ -306,11 +345,6 @@
       </section>
 
     </main>
-
-    <!-- 記帳頁懸浮新增 / 換算按鈕 (FAB，僅在記帳分頁顯示) -->
-    <button id="fab-add-expense" aria-label="新增記帳或換算匯率" class="hidden fixed bottom-20 right-5 z-40 w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-xl flex items-center justify-center text-2xl transition ring-4 ring-emerald-100">
-      <i class="fa-solid fa-plus"></i>
-    </button>
 
     <!-- Bottom Navigation -->
     <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-2 py-2 flex justify-around items-center z-40 shadow-lg">
@@ -459,6 +493,215 @@
     </div>
   </div>
 
+  <!-- 待買項目內容懸浮視窗 -->
+  <div id="modal-shopping-detail" class="fixed inset-0 bg-slate-900/55 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-md p-5 space-y-3.5 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-bag-shopping text-sky-500"></i>待買項目內容
+        </h3>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-shop-detail-toggle" class="text-xs font-bold px-2.5 py-1 rounded-full border transition"></button>
+          <button type="button" id="btn-close-shop-detail-x" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center" aria-label="關閉">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <!-- 最上方：商品參考照片上傳與顯示 -->
+        <div id="shop-detail-photo-area"></div>
+        <input id="input-shop-photo-upload" type="file" accept="image/*" class="hidden" />
+
+        <div>
+          <label for="shop-detail-name" class="text-xs font-semibold text-slate-600 block mb-1">商品名稱</label>
+          <input id="shop-detail-name" type="text" placeholder="商品名稱" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="shop-detail-cat" class="text-xs font-semibold text-slate-600 block mb-1">分類 / 購買地點</label>
+            <input id="shop-detail-cat" type="text" list="shop-detail-cat-list" placeholder="分類/地點" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <datalist id="shop-detail-cat-list"></datalist>
+          </div>
+          <div>
+            <label for="shop-detail-qty" class="text-xs font-semibold text-slate-600 block mb-1">數量</label>
+            <input id="shop-detail-qty" type="number" min="1" inputmode="numeric" placeholder="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+        </div>
+
+        <!-- 對應商店優惠券快捷按鍵 -->
+        <div id="shop-detail-coupon-bar"></div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="shop-detail-price" class="text-xs font-semibold text-slate-600">預估金額（日圓 ¥）</label>
+            <span id="shop-detail-twd-preview" class="text-[11px] font-mono text-slate-400"></span>
+          </div>
+          <input id="shop-detail-price" type="number" min="0" inputmode="numeric" placeholder="選填" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div>
+          <label for="shop-detail-note" class="text-xs font-semibold text-slate-600 block mb-1">詳細備註 / 規格 / 代買對象</label>
+          <textarea id="shop-detail-note" rows="3" placeholder="例：要買藍色包裝、幫親友代買 2 盒、滿 ¥5,500 可退稅..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="shop-detail-url" class="text-xs font-semibold text-slate-600">參考連結 / 圖片網址（選填）</label>
+            <a id="shop-detail-url-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-[11px] font-bold text-sky-600 hover:text-sky-700">
+              <i class="fa-solid fa-arrow-up-right-from-square mr-0.5"></i>開啟連結
+            </a>
+          </div>
+          <input id="shop-detail-url" type="url" placeholder="https://..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="btn-delete-shop-detail" class="px-3.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold py-2.5 rounded-xl text-sm transition" aria-label="刪除此待買項目">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+        <button type="button" id="btn-cancel-shop-detail" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">關閉</button>
+        <button type="button" id="btn-save-shop-detail" class="flex-[1.5] bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-sm transition">
+          <i class="fa-solid fa-check mr-1"></i>儲存內容
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 待買頁：商店優惠券快速選擇懸浮視窗（僅列已上傳優惠券的分類） -->
+  <div id="modal-quick-coupons" class="fixed inset-0 bg-slate-900/55 z-[55] hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-md p-5 space-y-3.5 max-h-[85vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-ticket text-amber-500"></i>開啟商店優惠券
+        </h3>
+        <button type="button" id="btn-close-quick-coupons" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center" aria-label="關閉">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="quick-coupons-cat-list" class="space-y-2"></div>
+      <div class="pt-1 border-t border-slate-100 flex items-center justify-between">
+        <button type="button" id="btn-quick-to-manage-coupons" class="text-xs font-semibold text-amber-700 hover:text-amber-800">
+          <i class="fa-solid fa-gear mr-1"></i>前往優惠券管理（新增／上傳）
+        </button>
+        <button type="button" id="btn-close-quick-coupons-bottom" class="text-xs font-bold text-slate-500 hover:text-slate-700 px-2 py-1">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 優惠券管理懸浮視窗（第一層：待買分類清單 / 第二層：各商店優惠券上傳與檢視） -->
+  <div id="modal-coupons" class="fixed inset-0 bg-slate-900/60 z-[55] hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-lg p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <!-- 第一層：待買分類（商店）列表 -->
+      <div id="coupons-view-categories" class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-ticket text-amber-500"></i>優惠券管理（待買分類）
+          </h3>
+          <button type="button" id="btn-close-coupons-x" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center" aria-label="關閉">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-500 leading-relaxed">
+          此清單與「待買」頁分類即時同步。點選分類即可上傳該商店優惠券圖片，也可直接新增或刪除分類。
+        </p>
+
+        <div class="flex gap-2">
+          <input id="coupon-new-cat-name" type="text" placeholder="新增商店 / 待買分類（例：唐吉訶德）" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="button" id="btn-coupon-add-cat" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2 rounded-xl text-sm shrink-0 transition">新增</button>
+        </div>
+
+        <div id="coupons-category-list" class="space-y-2"></div>
+      </div>
+
+      <!-- 第二層：單一商店優惠券列表與上傳 -->
+      <div id="coupons-view-items" class="hidden space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <button type="button" id="btn-coupons-back" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0" aria-label="返回分類列表">
+              <i class="fa-solid fa-arrow-left text-xs"></i>
+            </button>
+            <div class="min-w-0">
+              <h3 id="coupons-active-cat-title" class="font-bold text-base text-slate-800 truncate"></h3>
+              <div id="coupons-active-cat-count" class="text-[11px] text-slate-400">0 張優惠券</div>
+            </div>
+          </div>
+          <button type="button" id="btn-close-coupons-items-x" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center shrink-0" aria-label="關閉">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- 上傳優惠券區 -->
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
+          <input id="coupon-upload-title" type="text" placeholder="優惠券名稱 / 備註（選填，例：免稅+7% 折價券）" class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <label id="label-coupon-upload" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer transition">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span id="coupon-upload-btn-text">選擇並上傳優惠券圖片（可多選）</span>
+            <input id="input-coupon-upload" type="file" accept="image/*" multiple class="hidden" />
+          </label>
+          <p class="text-[11px] text-amber-800/80 leading-relaxed">
+            <i class="fa-solid fa-circle-info mr-1"></i>圖片會自動等比例壓縮（保持條碼清晰），同步至雲端並離線快取，沒網路也能秒開。
+          </p>
+        </div>
+
+        <div id="coupons-item-list" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全幅優惠券大圖檢視器（給店員掃條碼用） -->
+  <div id="modal-coupon-viewer" class="fixed inset-0 bg-slate-950/95 z-[70] hidden flex-col p-4">
+    <div class="max-w-xl w-full mx-auto flex items-center justify-between gap-2 text-white pb-3 shrink-0">
+      <div class="min-w-0">
+        <div id="viewer-coupon-cat" class="text-xs text-amber-300 font-bold truncate"></div>
+        <div id="viewer-coupon-title" class="text-sm font-bold text-white truncate"></div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="viewer-coupon-index" class="text-xs font-mono text-slate-300 bg-white/10 px-2 py-1 rounded-lg">1 / 1</span>
+        <button type="button" id="btn-close-coupon-viewer" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center" aria-label="關閉檢視器">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 min-h-0 max-w-xl w-full mx-auto flex items-center justify-center overflow-auto bg-white rounded-2xl p-2 shadow-2xl">
+      <img id="viewer-coupon-img" src="" alt="商店優惠券" class="max-w-full max-h-full object-contain rounded-lg select-none" />
+    </div>
+
+    <div class="max-w-xl w-full mx-auto pt-3 space-y-2.5 shrink-0">
+      <div id="viewer-nav-row" class="hidden flex items-center justify-between gap-2">
+        <button type="button" id="btn-viewer-prev" class="flex-1 bg-white/15 hover:bg-white/25 text-white font-bold py-2 rounded-xl text-xs transition">
+          <i class="fa-solid fa-chevron-left mr-1"></i>上一張
+        </button>
+        <button type="button" id="btn-viewer-next" class="flex-1 bg-white/15 hover:bg-white/25 text-white font-bold py-2 rounded-xl text-xs transition">
+          下一張<i class="fa-solid fa-chevron-right ml-1"></i>
+        </button>
+      </div>
+      <div id="viewer-thumbs" class="hidden flex gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" id="btn-viewer-manage" class="text-xs text-amber-300 hover:text-amber-200 font-semibold py-1">
+          <i class="fa-solid fa-gear mr-1"></i>管理此商店優惠券
+        </button>
+        <span class="text-[11px] text-slate-400">可將螢幕調亮方便店員掃描條碼</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 商品照片全螢幕大圖預覽 -->
+  <div id="modal-photo-lightbox" class="fixed inset-0 bg-slate-950/95 z-[75] hidden flex-col p-4">
+    <div class="max-w-xl w-full mx-auto flex items-center justify-between gap-2 text-white pb-3 shrink-0">
+      <div id="lightbox-photo-title" class="text-sm font-bold truncate">商品照片</div>
+      <button type="button" id="btn-close-photo-lightbox" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0" aria-label="關閉大圖">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="flex-1 min-h-0 max-w-xl w-full mx-auto flex items-center justify-center overflow-auto bg-white rounded-2xl p-2 shadow-2xl">
+      <img id="lightbox-photo-img" src="" alt="商品參考照片" class="max-w-full max-h-full object-contain rounded-lg" />
+    </div>
+  </div>
+
   <!-- Add Itinerary Modal -->
   <div id="modal-itinerary" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-md p-5 space-y-3">
@@ -505,7 +748,9 @@
       getFirestore,
       persistentLocalCache,
       persistentMultipleTabManager,
+      collection,
       doc,
+      deleteDoc,
       onSnapshot,
       setDoc
     } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -521,12 +766,17 @@
       // 忽略無痕模式存取限制
     }
 
+    const DEFAULT_SHOPPING_CATEGORIES = ['超市/草莓', '好市多', '藥妝', '伴手禮', '小孩用品'];
+
     // 應用程式記憶體狀態（未登入時保持為空，不包含任何硬編碼敏感資訊）
     function createEmptyState() {
       return {
         vouchers: null,
         itinerary: { '1': [], '2': [], '3': [], '4': [] },
         shopping: [],
+        shoppingCategories: [...DEFAULT_SHOPPING_CATEGORIES],
+        shopPhotos: {},
+        coupons: [],
         expenses: { fxRate: 0.215, members: [], items: [] }
       };
     }
@@ -536,6 +786,11 @@
     let currentTab = 'overview';
     let currentUser = null;
     let editingExpenseIdx = null;
+    let editingShopIdx = null;
+    let editingShopDone = false;
+    let activeCouponCategory = null;
+    let viewerCouponCategory = null;
+    let viewerCouponIndex = 0;
     let currentSplitMode = 'equal';
     let memberAutoRegistered = false;
     let firebaseApp = null;
@@ -582,13 +837,6 @@
     }
 
     // --- 畫面切換 ---
-    function updateFabVisibility() {
-      const fab = document.getElementById('fab-add-expense');
-      if (!fab) return;
-      const appVisible = !document.getElementById('view-app').classList.contains('hidden');
-      fab.classList.toggle('hidden', !(appVisible && currentTab === 'currency'));
-    }
-
     function setView(viewName) {
       const views = ['loading', 'login', 'unauthorized', 'app'];
       views.forEach(v => {
@@ -597,7 +845,6 @@
         else el.classList.add('hidden');
       });
       document.body.classList.toggle('app-active', viewName === 'app');
-      updateFabVisibility();
     }
 
     function updateSyncIndicators() {
@@ -662,6 +909,10 @@
       currentUser = null;
       memberAutoRegistered = false;
       editingExpenseIdx = null;
+      editingShopIdx = null;
+      activeCouponCategory = null;
+      viewerCouponCategory = null;
+      viewerCouponIndex = 0;
       appState = createEmptyState();
       document.getElementById('vouchers-container').innerHTML = '';
       document.getElementById('itinerary-list').innerHTML = '';
@@ -669,8 +920,9 @@
       document.getElementById('expense-list').innerHTML = '';
       document.getElementById('settlement-transfers').innerHTML = '';
       document.getElementById('settlement-members').innerHTML = '';
+      document.getElementById('coupons-category-list').innerHTML = '';
+      document.getElementById('coupons-item-list').innerHTML = '';
       document.getElementById('header-subtitle').textContent = '';
-      updateFabVisibility();
     }
 
     // --- 登入後啟動 Firestore 訂閱與權限驗證 ---
@@ -756,8 +1008,72 @@
         (snap) => {
           lastFromCache = snap.metadata.fromCache;
           const data = snap.exists() ? snap.data() : {};
-          appState.shopping = Array.isArray(data.items) ? data.items : [];
+          const items = Array.isArray(data.items) ? data.items : [];
+          appState.shopping = items;
+          if (Array.isArray(data.categories)) {
+            appState.shoppingCategories = data.categories
+              .map(c => String(c || '').trim())
+              .filter((c, i, arr) => c && arr.indexOf(c) === i);
+          } else {
+            const fromItems = items.map(it => String(it?.cat || '').trim()).filter(Boolean);
+            appState.shoppingCategories = Array.from(new Set([...DEFAULT_SHOPPING_CATEGORIES, ...fromItems]));
+          }
           renderShopping();
+          renderShoppingCategoryDropdown(false);
+          renderCouponsUI();
+          updateSyncIndicators();
+        },
+        onError
+      );
+
+      const unsubCoupons = onSnapshot(
+        collection(db, 'trips', TRIP_ID, 'coupons'),
+        { includeMetadataChanges: true },
+        (snap) => {
+          lastFromCache = snap.metadata.fromCache;
+          const list = [];
+          snap.forEach(docSnap => {
+            const d = docSnap.data() || {};
+            list.push({
+              id: docSnap.id,
+              category: String(d.category || '').trim(),
+              title: String(d.title || '').trim(),
+              imageDataUrl: String(d.imageDataUrl || ''),
+              createdAt: String(d.createdAt || '')
+            });
+          });
+          list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+          appState.coupons = list;
+          renderCouponsUI();
+          renderShopping();
+          if (editingShopIdx !== null) {
+            renderShopDetailCouponBar();
+          }
+          if (viewerCouponCategory !== null && !document.getElementById('modal-coupon-viewer').classList.contains('hidden')) {
+            renderCouponViewer();
+          }
+          updateSyncIndicators();
+        },
+        onError
+      );
+
+      const unsubShopPhotos = onSnapshot(
+        collection(db, 'trips', TRIP_ID, 'shopPhotos'),
+        { includeMetadataChanges: true },
+        (snap) => {
+          lastFromCache = snap.metadata.fromCache;
+          const map = {};
+          snap.forEach(docSnap => {
+            const d = docSnap.data() || {};
+            if (d.imageDataUrl) {
+              map[docSnap.id] = String(d.imageDataUrl);
+            }
+          });
+          appState.shopPhotos = map;
+          renderShopping();
+          if (editingShopIdx !== null) {
+            renderShopDetailPhotoArea();
+          }
           updateSyncIndicators();
         },
         onError
@@ -785,7 +1101,7 @@
         onError
       );
 
-      unsubscribers.push(unsubItinerary, unsubShopping, unsubExpenses);
+      unsubscribers.push(unsubItinerary, unsubShopping, unsubCoupons, unsubShopPhotos, unsubExpenses);
     }
 
     async function saveSection(sectionName, payload) {
@@ -1100,39 +1416,839 @@
       await saveSection('itinerary', { days: nextDays });
     }
 
-    // --- 渲染：待買清單 ---
-    function renderShopping() {
-      const container = document.getElementById('shopping-list');
-      if (!appState.shopping.length) {
-        container.innerHTML = '<div class="text-center text-slate-400 text-sm py-6">目前沒有待買項目</div>';
+    // --- 渲染：待買清單與自訂分類 ---
+    async function saveShoppingState() {
+      await saveSection('shopping', {
+        items: appState.shopping,
+        categories: appState.shoppingCategories
+      });
+    }
+
+    function openShoppingCategoryDropdown(filterByInput = false) {
+      renderShoppingCategoryDropdown(filterByInput);
+      document.getElementById('shop-cat-dropdown').classList.remove('hidden');
+    }
+
+    function closeShoppingCategoryDropdown() {
+      document.getElementById('shop-cat-dropdown').classList.add('hidden');
+    }
+
+    function renderShoppingCategoryDropdown(filterByInput = false) {
+      const dropdown = document.getElementById('shop-cat-dropdown');
+      const inputVal = document.getElementById('shop-cat').value.trim();
+      const cats = appState.shoppingCategories || [];
+      const keyword = filterByInput ? inputVal.toLowerCase() : '';
+      const filtered = keyword ? cats.filter(c => c.toLowerCase().includes(keyword)) : cats;
+      const hasExact = inputVal && cats.some(c => c.toLowerCase() === inputVal.toLowerCase());
+
+      const rows = filtered.map(cat => {
+        const isSelected = inputVal && cat === inputVal;
+        return `
+          <div class="flex items-center justify-between gap-1 px-2.5 py-1.5 hover:bg-sky-50 ${isSelected ? 'bg-sky-50/70' : ''}">
+            <button type="button" data-select-shop-cat="${escapeHtml(cat)}" class="flex-1 text-left text-xs font-medium ${isSelected ? 'text-sky-700 font-bold' : 'text-slate-700'} truncate py-0.5">
+              ${escapeHtml(cat)}
+            </button>
+            <button type="button" data-delete-shop-cat="${escapeHtml(cat)}" class="text-slate-300 hover:text-rose-500 px-1.5 py-0.5 shrink-0" title="刪除此分類" aria-label="刪除此分類">
+              <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+          </div>
+        `;
+      });
+
+      if (inputVal && !hasExact) {
+        rows.push(`
+          <button type="button" data-add-shop-cat="${escapeHtml(inputVal)}" class="w-full text-left px-2.5 py-2 text-xs font-bold text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 border-t border-slate-100 flex items-center gap-1.5">
+            <i class="fa-solid fa-plus text-[10px]"></i>
+            <span class="truncate">加入常用分類「${escapeHtml(inputVal)}」</span>
+          </button>
+        `);
+      }
+
+      if (!rows.length) {
+        dropdown.innerHTML = '<div class="px-3 py-2 text-[11px] text-slate-400 text-center">尚無常用分類，直接輸入即可新增</div>';
         return;
       }
-      container.innerHTML = appState.shopping.map((item, idx) => `
-        <div class="card p-3 flex items-center justify-between gap-2 ${item.done ? 'opacity-60' : ''}">
-          <div data-toggle-shop="${idx}" class="flex items-center gap-3 flex-1 cursor-pointer">
-            <i class="fa-regular ${item.done ? 'fa-square-check text-emerald-500' : 'fa-square text-slate-300'} text-lg"></i>
-            <div>
-              <div class="text-sm font-semibold ${item.done ? 'line-through text-slate-500' : 'text-slate-800'}">${escapeHtml(item.name)}</div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(item.cat)} ${item.price ? '｜預估 ¥' + Number(item.price).toLocaleString() : ''}</div>
+
+      dropdown.innerHTML = rows.join('');
+    }
+
+    async function addCustomShoppingCategory(catName) {
+      const cleaned = String(catName || '').trim();
+      if (!cleaned) return;
+      const cats = appState.shoppingCategories || [];
+      if (!cats.some(c => c.toLowerCase() === cleaned.toLowerCase())) {
+        appState.shoppingCategories = [...cats, cleaned];
+        await saveShoppingState();
+      }
+      document.getElementById('shop-cat').value = cleaned;
+      closeShoppingCategoryDropdown();
+      showToast(`已加入分類「${cleaned}」`);
+    }
+
+    async function deleteShoppingCategory(catName) {
+      const target = String(catName || '').trim();
+      if (!target) return;
+      const relatedCoupons = getCouponsForCategory(target);
+      const extraMsg = relatedCoupons.length
+        ? `\n（此分類下已上傳的 ${relatedCoupons.length} 張優惠券也會一併刪除；已建立的待買項目不會被刪除）`
+        : '\n（已建立的待買項目不會被刪除）';
+      if (!confirm(`確定從常用分類刪除「${target}」？${extraMsg}`)) return;
+
+      appState.shoppingCategories = (appState.shoppingCategories || []).filter(c => c !== target);
+      const input = document.getElementById('shop-cat');
+      if (input.value.trim() === target) {
+        input.value = '';
+      }
+      if (activeCouponCategory && activeCouponCategory.toLowerCase() === target.toLowerCase()) {
+        activeCouponCategory = null;
+      }
+      renderShoppingCategoryDropdown(false);
+      renderCouponsUI();
+      await saveShoppingState();
+
+      if (relatedCoupons.length && db && isAuthorized) {
+        await Promise.all(
+          relatedCoupons.map(c => deleteDoc(doc(db, 'trips', TRIP_ID, 'coupons', c.id)).catch(() => {}))
+        );
+      }
+      showToast(`已刪除分類「${target}」`);
+    }
+
+    function renderShoppingCardHtml(item, origIdx, rate) {
+      const qty = Number(item.qty) > 1 ? Number(item.qty) : 1;
+      const price = Number(item.price) || 0;
+      const approxTwd = price ? Math.round(price * rate) : 0;
+      const hasNote = Boolean(String(item.note || '').trim());
+      const hasUrl = Boolean(safeUrl(item.url));
+      const couponCount = getCouponsForCategory(item.cat).length;
+      const photoUrl = appState.shopPhotos?.[String(item.id)] || '';
+
+      return `
+        <div class="card p-2.5 flex items-center justify-between gap-2 ${item.done ? 'opacity-65 bg-slate-50/70' : ''}">
+          <button type="button" data-toggle-shop="${origIdx}" class="p-2 -ml-0.5 rounded-xl hover:bg-slate-100 active:scale-95 transition shrink-0 flex items-center justify-center" aria-label="${item.done ? '標記為未購買' : '標記為已購買'}">
+            <i class="fa-regular ${item.done ? 'fa-square-check text-emerald-500' : 'fa-square text-slate-300'} text-xl"></i>
+          </button>
+          <div data-open-shop="${origIdx}" class="flex-1 min-w-0 cursor-pointer py-1 pr-1 rounded-lg hover:bg-sky-50/50 transition flex items-center gap-2.5">
+            ${photoUrl ? `<img src="${photoUrl}" alt="${escapeHtml(item.name)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 bg-white shrink-0" />` : ''}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <div class="text-sm font-semibold truncate ${item.done ? 'line-through text-slate-500' : 'text-slate-800'}">${escapeHtml(item.name)}</div>
+                ${qty > 1 ? `<span class="text-[10px] font-mono font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md shrink-0">×${qty}</span>` : ''}
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1 flex-wrap">
+                <span>${escapeHtml(item.cat || '未分類')}</span>
+                ${couponCount > 0 ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded"><i class="fa-solid fa-ticket text-[9px]"></i>有券</span>` : ''}
+                ${price ? `<span>｜預估 ¥${price.toLocaleString()} <span class="text-slate-400">(約 NT$ ${approxTwd.toLocaleString()})</span></span>` : ''}
+                ${hasUrl ? '<i class="fa-solid fa-link text-sky-400 text-[10px] ml-0.5" title="附有參考連結"></i>' : ''}
+              </div>
+              ${hasNote ? `<div class="text-[11px] text-slate-400 mt-0.5 truncate"><i class="fa-regular fa-note-sticky mr-1 text-amber-400"></i>${escapeHtml(item.note)}</div>` : ''}
             </div>
           </div>
-          <button data-delete-shop="${idx}" class="text-slate-300 hover:text-rose-500 px-2" aria-label="刪除待買"><i class="fa-solid fa-xmark"></i></button>
+          <button type="button" data-delete-shop="${origIdx}" class="text-slate-300 hover:text-rose-500 p-2 shrink-0" aria-label="刪除待買"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      `;
+    }
+
+    function renderShopping() {
+      const container = document.getElementById('shopping-list');
+      const rate = appState.expenses?.fxRate || 0.215;
+      if (!appState.shopping.length) {
+        container.innerHTML = '<div class="text-center text-slate-400 text-sm py-8 card">目前沒有待買項目，請於上方輸入新增</div>';
+        return;
+      }
+
+      const pendingEntries = [];
+      const doneEntries = [];
+      let pendingEstJpy = 0;
+
+      appState.shopping.forEach((item, origIdx) => {
+        if (item.done) {
+          doneEntries.push({ item, origIdx });
+        } else {
+          pendingEntries.push({ item, origIdx });
+          const qty = Number(item.qty) > 1 ? Number(item.qty) : 1;
+          pendingEstJpy += (Number(item.price) || 0) * qty;
+        }
+      });
+
+      const pendingSectionHtml = `
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <div class="flex items-center gap-1.5">
+              <i class="fa-solid fa-basket-shopping text-sky-600 text-xs"></i>
+              <h3 class="text-xs font-extrabold text-sky-900">待買</h3>
+              <span class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-full">${pendingEntries.length} 項</span>
+            </div>
+            ${pendingEstJpy > 0 ? `<span class="text-[11px] font-mono text-slate-500">預估約 NT$ ${Math.round(pendingEstJpy * rate).toLocaleString()} <span class="text-slate-400">(¥${pendingEstJpy.toLocaleString()})</span></span>` : ''}
+          </div>
+          ${pendingEntries.length
+            ? `<div class="space-y-2">${pendingEntries.map(e => renderShoppingCardHtml(e.item, e.origIdx, rate)).join('')}</div>`
+            : '<div class="card p-4 text-center text-xs text-emerald-700 bg-emerald-50/60 border-emerald-100 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>所有待買項目都已買齊！</div>'
+          }
+        </div>
+      `;
+
+      const doneSectionHtml = `
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between px-1">
+            <div class="flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-check text-emerald-600 text-xs"></i>
+              <h3 class="text-xs font-extrabold text-slate-600">已買</h3>
+              <span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full">${doneEntries.length} 項</span>
+            </div>
+            ${doneEntries.length ? '<span class="text-[10px] text-slate-400">取消勾選可移回待買</span>' : ''}
+          </div>
+          ${doneEntries.length
+            ? `<div class="space-y-2">${doneEntries.map(e => renderShoppingCardHtml(e.item, e.origIdx, rate)).join('')}</div>`
+            : '<div class="text-center text-[11px] text-slate-400 py-3 bg-white/60 border border-dashed border-slate-200 rounded-2xl">勾選上方待買方框後，會自動移至此區</div>'
+          }
+        </div>
+      `;
+
+      container.innerHTML = pendingSectionHtml + doneSectionHtml;
+    }
+
+    function updateShopDetailToggleUI() {
+      const btn = document.getElementById('btn-shop-detail-toggle');
+      if (editingShopDone) {
+        btn.className = 'text-xs font-bold px-2.5 py-1 rounded-full border transition bg-emerald-50 text-emerald-700 border-emerald-200';
+        btn.innerHTML = '<i class="fa-solid fa-check mr-1"></i>已購買';
+      } else {
+        btn.className = 'text-xs font-bold px-2.5 py-1 rounded-full border transition bg-slate-100 text-slate-600 border-slate-200';
+        btn.innerHTML = '<i class="fa-regular fa-square mr-1"></i>未購買';
+      }
+    }
+
+    function updateShopDetailPreviews() {
+      const rate = appState.expenses?.fxRate || 0.215;
+      const price = parseInt(document.getElementById('shop-detail-price').value, 10) || 0;
+      const twdPreview = document.getElementById('shop-detail-twd-preview');
+      twdPreview.textContent = price ? `約 NT$ ${Math.round(price * rate).toLocaleString()}（匯率 ${rate}）` : '';
+
+      const rawUrl = document.getElementById('shop-detail-url').value.trim();
+      const validUrl = safeUrl(rawUrl);
+      const linkEl = document.getElementById('shop-detail-url-link');
+      if (validUrl) {
+        linkEl.href = validUrl;
+        linkEl.classList.remove('hidden');
+      } else {
+        linkEl.classList.add('hidden');
+      }
+    }
+
+    function openShoppingDetailModal(idx) {
+      const item = appState.shopping[idx];
+      if (!item) return;
+      editingShopIdx = idx;
+      editingShopDone = Boolean(item.done);
+
+      document.getElementById('shop-detail-name').value = item.name || '';
+      document.getElementById('shop-detail-cat').value = item.cat || '';
+      document.getElementById('shop-detail-qty').value = Number(item.qty) > 0 ? Number(item.qty) : 1;
+      document.getElementById('shop-detail-price').value = Number(item.price) > 0 ? Number(item.price) : '';
+      document.getElementById('shop-detail-note').value = item.note || '';
+      document.getElementById('shop-detail-url').value = item.url || '';
+
+      const datalist = document.getElementById('shop-detail-cat-list');
+      datalist.innerHTML = (appState.shoppingCategories || [])
+        .map(c => `<option value="${escapeHtml(c)}"></option>`)
+        .join('');
+
+      updateShopDetailToggleUI();
+      updateShopDetailPreviews();
+      renderShopDetailPhotoArea();
+      renderShopDetailCouponBar();
+
+      const modal = document.getElementById('modal-shopping-detail');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderShopDetailPhotoArea(uploading = false) {
+      const area = document.getElementById('shop-detail-photo-area');
+      if (!area) return;
+      const item = editingShopIdx !== null ? appState.shopping[editingShopIdx] : null;
+      if (!item) {
+        area.innerHTML = '';
+        return;
+      }
+
+      if (uploading) {
+        area.innerHTML = `
+          <div class="w-full py-6 rounded-2xl bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold flex items-center justify-center gap-2">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            <span>正在壓縮並上傳商品照片...</span>
+          </div>
+        `;
+        return;
+      }
+
+      const photoUrl = appState.shopPhotos?.[String(item.id)] || '';
+      if (photoUrl) {
+        area.innerHTML = `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden">
+            <button type="button" data-open-shop-photo="1" class="w-full block bg-white p-2 border-b border-slate-100">
+              <img src="${photoUrl}" alt="${escapeHtml(item.name)}" class="w-full max-h-56 object-contain rounded-xl mx-auto" />
+            </button>
+            <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
+              <span class="text-[11px] text-slate-400">點照片可全螢幕放大給店員看</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-pick-shop-photo="1" class="bg-sky-100 hover:bg-sky-200 text-sky-800 font-semibold px-2.5 py-1 rounded-lg transition">
+                  <i class="fa-solid fa-camera mr-1"></i>更換
+                </button>
+                <button type="button" data-remove-shop-photo="1" class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-2.5 py-1 rounded-lg transition">
+                  <i class="fa-solid fa-trash-can mr-1"></i>移除
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        area.innerHTML = `
+          <button type="button" data-pick-shop-photo="1" class="w-full py-4 px-3 rounded-2xl border-2 border-dashed border-sky-200 bg-sky-50/50 hover:bg-sky-50 text-sky-700 transition flex flex-col items-center justify-center gap-1">
+            <i class="fa-solid fa-camera text-xl text-sky-500"></i>
+            <span class="text-xs font-bold">上傳商品參考照片</span>
+            <span class="text-[11px] text-slate-400">拍照或從相簿選擇，之後點開此視窗即可直接看圖</span>
+          </button>
+        `;
+      }
+    }
+
+    async function handleShopPhotoUpload(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file || editingShopIdx === null || !appState.shopping[editingShopIdx] || !db || !isAuthorized) return;
+
+      const item = appState.shopping[editingShopIdx];
+      const itemId = String(item.id);
+      renderShopDetailPhotoArea(true);
+      try {
+        const dataUrl = await compressCouponImage(file);
+        await setDoc(doc(db, 'trips', TRIP_ID, 'shopPhotos', itemId), {
+          itemId,
+          imageDataUrl: dataUrl,
+          updatedAt: new Date().toISOString()
+        });
+        appState.shopPhotos = { ...appState.shopPhotos, [itemId]: dataUrl };
+        renderShopDetailPhotoArea(false);
+        renderShopping();
+        showToast('商品照片已上傳並同步雲端');
+      } catch (err) {
+        console.error('上傳商品照片失敗：', err);
+        renderShopDetailPhotoArea(false);
+        alert('上傳商品照片失敗：' + (err?.message || '請稍後再試'));
+      }
+    }
+
+    async function removeCurrentShopPhoto() {
+      if (editingShopIdx === null || !appState.shopping[editingShopIdx] || !db || !isAuthorized) return;
+      if (!confirm('確定移除此商品照片？')) return;
+      const itemId = String(appState.shopping[editingShopIdx].id);
+      try {
+        await deleteDoc(doc(db, 'trips', TRIP_ID, 'shopPhotos', itemId));
+        const nextMap = { ...appState.shopPhotos };
+        delete nextMap[itemId];
+        appState.shopPhotos = nextMap;
+        renderShopDetailPhotoArea(false);
+        renderShopping();
+        showToast('已移除商品照片');
+      } catch (err) {
+        console.error('移除商品照片失敗：', err);
+        showToast('移除失敗，請稍後再試');
+      }
+    }
+
+    function openPhotoLightbox(title, imgUrl) {
+      if (!imgUrl) return;
+      document.getElementById('lightbox-photo-title').textContent = title || '商品照片';
+      document.getElementById('lightbox-photo-img').src = imgUrl;
+      const modal = document.getElementById('modal-photo-lightbox');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePhotoLightbox() {
+      const modal = document.getElementById('modal-photo-lightbox');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('lightbox-photo-img').src = '';
+    }
+
+    function renderShopDetailCouponBar() {
+      const bar = document.getElementById('shop-detail-coupon-bar');
+      if (!bar) return;
+      const catName = document.getElementById('shop-detail-cat').value.trim();
+      if (!catName) {
+        bar.innerHTML = '';
+        return;
+      }
+
+      const matched = getCouponsForCategory(catName);
+      if (matched.length > 0) {
+        bar.innerHTML = `
+          <button type="button" data-open-store-coupon="${escapeHtml(catName)}" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-[0.99] text-white font-bold py-2.5 px-3.5 rounded-xl text-xs shadow-sm flex items-center justify-between gap-2 transition">
+            <span class="flex items-center gap-2 truncate">
+              <i class="fa-solid fa-ticket text-sm shrink-0"></i>
+              <span class="truncate">開啟「${escapeHtml(catName)}」商店優惠券</span>
+            </span>
+            <span class="bg-white/25 text-white px-2 py-0.5 rounded-full text-[11px] font-mono shrink-0">${matched.length} 張</span>
+          </button>
+        `;
+      } else {
+        bar.innerHTML = `
+          <button type="button" data-upload-store-coupon="${escapeHtml(catName)}" class="w-full bg-amber-50 hover:bg-amber-100 border border-dashed border-amber-300 text-amber-800 font-semibold py-2 px-3 rounded-xl text-xs flex items-center justify-between gap-2 transition">
+            <span class="truncate"><i class="fa-solid fa-ticket text-amber-500 mr-1.5"></i>「${escapeHtml(catName)}」尚未上傳優惠券</span>
+            <span class="text-[11px] font-bold text-amber-700 shrink-0">前往上傳 <i class="fa-solid fa-chevron-right text-[10px]"></i></span>
+          </button>
+        `;
+      }
+    }
+
+    // --- 優惠券管理、圖片壓縮與大圖檢視器 ---
+    function getCouponsForCategory(catName) {
+      const target = String(catName || '').trim().toLowerCase();
+      if (!target) return [];
+      return (appState.coupons || []).filter(
+        c => String(c.category || '').trim().toLowerCase() === target
+      );
+    }
+
+    function compressCouponImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('無法讀取圖片檔案'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('圖片格式不支援'));
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const presets = [
+              { maxDim: 1280, quality: 0.85 },
+              { maxDim: 1080, quality: 0.78 },
+              { maxDim: 900, quality: 0.72 },
+              { maxDim: 760, quality: 0.65 }
+            ];
+
+            let resultDataUrl = '';
+            for (const preset of presets) {
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              const longest = Math.max(w, h);
+              if (longest > preset.maxDim) {
+                const ratio = preset.maxDim / longest;
+                w = Math.max(1, Math.round(w * ratio));
+                h = Math.max(1, Math.round(h * ratio));
+              }
+              canvas.width = w;
+              canvas.height = h;
+              // 先鋪白底，避免透明底 PNG 條碼轉 JPEG 後變成黑底無法掃描
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              resultDataUrl = canvas.toDataURL('image/jpeg', preset.quality);
+              if (resultDataUrl.length <= 650000) break;
+            }
+
+            if (resultDataUrl.length > 900000) {
+              reject(new Error('圖片壓縮後仍過大，請改選解析度較小的圖片'));
+              return;
+            }
+            resolve(resultDataUrl);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderCouponsUI() {
+      const totalCount = (appState.coupons || []).length;
+      const totalBadge = document.getElementById('coupon-total-badge');
+      if (totalBadge) {
+        totalBadge.textContent = `已存 ${totalCount} 張`;
+      }
+      const shopQuickBadge = document.getElementById('shop-quick-coupon-count');
+      if (shopQuickBadge) {
+        shopQuickBadge.textContent = String(totalCount);
+      }
+
+      const quickModal = document.getElementById('modal-quick-coupons');
+      if (quickModal && !quickModal.classList.contains('hidden')) {
+        renderQuickCouponsModalList();
+      }
+
+      const modal = document.getElementById('modal-coupons');
+      if (!modal || modal.classList.contains('hidden')) return;
+
+      const viewCats = document.getElementById('coupons-view-categories');
+      const viewItems = document.getElementById('coupons-view-items');
+
+      if (activeCouponCategory) {
+        viewCats.classList.add('hidden');
+        viewItems.classList.remove('hidden');
+        renderCouponCategoryItems(activeCouponCategory);
+      } else {
+        viewItems.classList.add('hidden');
+        viewCats.classList.remove('hidden');
+        renderCouponCategoriesList();
+      }
+    }
+
+    function getCategoriesWithCoupons() {
+      const coupons = appState.coupons || [];
+      const grouped = new Map();
+
+      // 依待買分類清單順序優先排序，並補入其他有券分類
+      const orderedNames = [...(appState.shoppingCategories || [])];
+      coupons.forEach(c => {
+        const name = String(c.category || '').trim();
+        if (name && !orderedNames.some(x => x.toLowerCase() === name.toLowerCase())) {
+          orderedNames.push(name);
+        }
+      });
+
+      orderedNames.forEach(catName => {
+        const list = getCouponsForCategory(catName);
+        if (list.length > 0) {
+          grouped.set(catName, list);
+        }
+      });
+
+      return Array.from(grouped.entries()).map(([category, items]) => ({ category, items }));
+    }
+
+    function renderQuickCouponsModalList() {
+      const listEl = document.getElementById('quick-coupons-cat-list');
+      const groups = getCategoriesWithCoupons();
+
+      if (!groups.length) {
+        listEl.innerHTML = `
+          <div class="text-center py-6 px-4 bg-amber-50/60 border border-dashed border-amber-200 rounded-2xl space-y-2">
+            <i class="fa-solid fa-ticket text-2xl text-amber-400"></i>
+            <div class="text-xs font-bold text-slate-700">目前尚未上傳任何商店優惠券</div>
+            <div class="text-[11px] text-slate-500">可點下方「前往優惠券管理」上傳各商店折價或免稅券圖片</div>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = groups.map(({ category, items }) => `
+        <button type="button" data-quick-open-coupon-cat="${escapeHtml(category)}" class="w-full p-2.5 rounded-2xl bg-amber-50/60 hover:bg-amber-100/70 border border-amber-200 flex items-center justify-between gap-3 text-left transition active:scale-[0.99]">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${items[0].imageDataUrl}" alt="${escapeHtml(category)}" class="w-12 h-12 rounded-xl object-cover border border-amber-200 bg-white shrink-0" />
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-800 truncate">${escapeHtml(category)}</div>
+              <div class="text-[11px] text-amber-800 font-semibold mt-0.5">${items.length} 張優惠券・點此立即開啟</div>
+            </div>
+          </div>
+          <i class="fa-solid fa-chevron-right text-amber-500 text-xs shrink-0 pr-1"></i>
+        </button>
+      `).join('');
+    }
+
+    function openQuickCouponsModal() {
+      renderQuickCouponsModalList();
+      const modal = document.getElementById('modal-quick-coupons');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQuickCouponsModal() {
+      const modal = document.getElementById('modal-quick-coupons');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderCouponCategoriesList() {
+      const listEl = document.getElementById('coupons-category-list');
+      const cats = appState.shoppingCategories || [];
+      if (!cats.length) {
+        listEl.innerHTML = '<div class="text-center text-slate-400 text-xs py-6 bg-slate-50 rounded-xl">尚無待買分類，請先於上方輸入新增</div>';
+        return;
+      }
+
+      listEl.innerHTML = cats.map(cat => {
+        const count = getCouponsForCategory(cat).length;
+        const badgeHtml = count > 0
+          ? `<span class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full shrink-0">${count} 張優惠券</span>`
+          : `<span class="text-[11px] text-slate-400 shrink-0">尚未上傳</span>`;
+        return `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-300 transition">
+            <button type="button" data-open-coupon-cat="${escapeHtml(cat)}" class="flex-1 min-w-0 flex items-center justify-between gap-2 text-left">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-8 h-8 rounded-lg ${count > 0 ? 'bg-amber-100 text-amber-600' : 'bg-white text-slate-400 border border-slate-200'} flex items-center justify-center shrink-0">
+                  <i class="fa-solid ${count > 0 ? 'fa-ticket' : 'fa-store'} text-xs"></i>
+                </span>
+                <span class="text-sm font-bold text-slate-800 truncate">${escapeHtml(cat)}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${badgeHtml}
+                <i class="fa-solid fa-chevron-right text-xs text-slate-300"></i>
+              </div>
+            </button>
+            <button type="button" data-delete-coupon-cat="${escapeHtml(cat)}" class="text-slate-300 hover:text-rose-500 p-1.5 shrink-0" title="刪除此分類" aria-label="刪除此分類">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCouponCategoryItems(catName) {
+      const items = getCouponsForCategory(catName);
+      document.getElementById('coupons-active-cat-title').textContent = catName;
+      document.getElementById('coupons-active-cat-count').textContent = `${items.length} 張優惠券`;
+
+      const listEl = document.getElementById('coupons-item-list');
+      if (!items.length) {
+        listEl.innerHTML = '<div class="text-center text-slate-400 text-xs py-8 bg-slate-50 rounded-xl border border-dashed border-slate-200">尚未上傳此商店的優惠券，點上方按鈕即可從相簿選擇圖片</div>';
+        return;
+      }
+
+      listEl.innerHTML = items.map((c, idx) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden">
+          <button type="button" data-view-coupon-idx="${idx}" class="w-full block bg-white p-2 border-b border-slate-100">
+            <img src="${c.imageDataUrl}" alt="${escapeHtml(c.title || catName)}" class="w-full max-h-48 object-contain rounded-lg mx-auto" />
+          </button>
+          <div class="px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(c.title || `${catName} 優惠券 #${idx + 1}`)}</div>
+              <div class="text-[10px] text-slate-400">點圖片可全螢幕檢視給店員掃碼</div>
+            </div>
+            <button type="button" data-delete-coupon-id="${escapeHtml(c.id)}" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-2.5 py-1.5 rounded-lg shrink-0 transition">
+              <i class="fa-solid fa-trash-can mr-1"></i>刪除
+            </button>
+          </div>
         </div>
       `).join('');
     }
 
+    async function openCouponsManager(initialCategory = null) {
+      if (initialCategory) {
+        const cleaned = String(initialCategory).trim();
+        const cats = appState.shoppingCategories || [];
+        if (cleaned && !cats.some(c => c.toLowerCase() === cleaned.toLowerCase())) {
+          appState.shoppingCategories = [...cats, cleaned];
+          await saveShoppingState();
+        }
+        activeCouponCategory = cleaned || null;
+      } else {
+        activeCouponCategory = null;
+      }
+
+      const modal = document.getElementById('modal-coupons');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderCouponsUI();
+    }
+
+    function closeCouponsManager() {
+      activeCouponCategory = null;
+      const modal = document.getElementById('modal-coupons');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function addCategoryFromCouponsManager() {
+      const input = document.getElementById('coupon-new-cat-name');
+      const cleaned = input.value.trim();
+      if (!cleaned) return;
+      const cats = appState.shoppingCategories || [];
+      if (cats.some(c => c.toLowerCase() === cleaned.toLowerCase())) {
+        showToast(`分類「${cleaned}」已存在`);
+        return;
+      }
+      appState.shoppingCategories = [...cats, cleaned];
+      input.value = '';
+      renderCouponsUI();
+      renderShoppingCategoryDropdown(false);
+      await saveShoppingState();
+      showToast(`已新增分類「${cleaned}」（同步至待買頁）`);
+    }
+
+    async function handleCouponImageUpload(event) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = '';
+      if (!files.length || !activeCouponCategory || !db || !isAuthorized) return;
+
+      const btnText = document.getElementById('coupon-upload-btn-text');
+      const titleInput = document.getElementById('coupon-upload-title');
+      const customTitle = titleInput.value.trim();
+      const origText = btnText.textContent;
+
+      let successCount = 0;
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          btnText.textContent = `正在壓縮並上傳 (${i + 1}/${files.length})...`;
+          const dataUrl = await compressCouponImage(file);
+          const id = `cpn_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+          const fallbackName = file.name ? file.name.replace(/\.[^.]+$/, '') : `${activeCouponCategory} 優惠券`;
+          const title = customTitle
+            ? (files.length > 1 ? `${customTitle} (${i + 1})` : customTitle)
+            : fallbackName;
+
+          await setDoc(doc(db, 'trips', TRIP_ID, 'coupons', id), {
+            category: activeCouponCategory,
+            title,
+            imageDataUrl: dataUrl,
+            createdAt: new Date().toISOString()
+          });
+          successCount++;
+        }
+        titleInput.value = '';
+        showToast(`已成功上傳 ${successCount} 張優惠券並同步雲端`);
+      } catch (err) {
+        console.error('上傳優惠券失敗：', err);
+        alert('上傳優惠券失敗：' + (err?.message || '請稍後再試'));
+      } finally {
+        btnText.textContent = origText;
+      }
+    }
+
+    async function deleteCouponById(couponId) {
+      if (!couponId || !db || !isAuthorized) return;
+      if (!confirm('確定刪除此張優惠券圖片？')) return;
+      try {
+        await deleteDoc(doc(db, 'trips', TRIP_ID, 'coupons', couponId));
+        showToast('已刪除優惠券');
+      } catch (err) {
+        console.error('刪除優惠券失敗：', err);
+        showToast('刪除失敗，請稍後再試');
+      }
+    }
+
+    function openCouponViewer(catName, startIndex = 0) {
+      const items = getCouponsForCategory(catName);
+      if (!items.length) {
+        showToast(`「${catName}」尚未上傳優惠券`);
+        return;
+      }
+      viewerCouponCategory = catName;
+      viewerCouponIndex = Math.max(0, Math.min(startIndex, items.length - 1));
+      const modal = document.getElementById('modal-coupon-viewer');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderCouponViewer();
+    }
+
+    function closeCouponViewer() {
+      viewerCouponCategory = null;
+      viewerCouponIndex = 0;
+      const modal = document.getElementById('modal-coupon-viewer');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('viewer-coupon-img').src = '';
+    }
+
+    function renderCouponViewer() {
+      const items = getCouponsForCategory(viewerCouponCategory);
+      if (!items.length) {
+        closeCouponViewer();
+        return;
+      }
+      if (viewerCouponIndex >= items.length) viewerCouponIndex = items.length - 1;
+      if (viewerCouponIndex < 0) viewerCouponIndex = 0;
+
+      const cur = items[viewerCouponIndex];
+      document.getElementById('viewer-coupon-cat').textContent = `商店分類：${viewerCouponCategory}`;
+      document.getElementById('viewer-coupon-title').textContent = cur.title || `${viewerCouponCategory} 優惠券`;
+      document.getElementById('viewer-coupon-index').textContent = `${viewerCouponIndex + 1} / ${items.length}`;
+      document.getElementById('viewer-coupon-img').src = cur.imageDataUrl;
+
+      const navRow = document.getElementById('viewer-nav-row');
+      const thumbsRow = document.getElementById('viewer-thumbs');
+      const hasMultiple = items.length > 1;
+      navRow.classList.toggle('hidden', !hasMultiple);
+      thumbsRow.classList.toggle('hidden', !hasMultiple);
+
+      if (hasMultiple) {
+        thumbsRow.innerHTML = items.map((c, idx) => `
+          <button type="button" data-viewer-thumb="${idx}" class="w-14 h-14 rounded-lg overflow-hidden bg-white p-0.5 shrink-0 border-2 ${idx === viewerCouponIndex ? 'border-amber-400' : 'border-transparent opacity-60'}">
+            <img src="${c.imageDataUrl}" alt="" class="w-full h-full object-cover rounded" />
+          </button>
+        `).join('');
+      }
+    }
+
+    function closeShoppingDetailModal() {
+      editingShopIdx = null;
+      const modal = document.getElementById('modal-shopping-detail');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveShoppingDetail() {
+      if (editingShopIdx === null || !appState.shopping[editingShopIdx]) return;
+      const name = document.getElementById('shop-detail-name').value.trim();
+      if (!name) {
+        showToast('商品名稱不可為空');
+        return;
+      }
+
+      const rawCat = document.getElementById('shop-detail-cat').value.trim();
+      const cat = rawCat || '未分類';
+      const qty = Math.max(1, parseInt(document.getElementById('shop-detail-qty').value, 10) || 1);
+      const price = Math.max(0, parseInt(document.getElementById('shop-detail-price').value, 10) || 0);
+      const note = document.getElementById('shop-detail-note').value.trim();
+      const url = document.getElementById('shop-detail-url').value.trim();
+
+      if (rawCat) {
+        const cats = appState.shoppingCategories || [];
+        if (!cats.some(c => c.toLowerCase() === rawCat.toLowerCase())) {
+          appState.shoppingCategories = [...cats, rawCat];
+        }
+      }
+
+      const nextItems = appState.shopping.map((item, i) =>
+        i === editingShopIdx
+          ? { ...item, name, cat, qty, price, note, url, done: editingShopDone }
+          : item
+      );
+
+      appState.shopping = nextItems;
+      closeShoppingDetailModal();
+      renderShopping();
+      renderShoppingCategoryDropdown(false);
+      await saveShoppingState();
+      showToast('待買項目內容已更新');
+    }
+
+    async function deleteShoppingFromDetail() {
+      if (editingShopIdx === null || !appState.shopping[editingShopIdx]) return;
+      const item = appState.shopping[editingShopIdx];
+      if (!confirm(`確定刪除待買項目「${item.name}」？`)) return;
+      const idxToDelete = editingShopIdx;
+      closeShoppingDetailModal();
+      await deleteShop(idxToDelete);
+    }
+
     async function addShoppingItem() {
       const name = document.getElementById('shop-name').value.trim();
-      const cat = document.getElementById('shop-cat').value;
+      const rawCat = document.getElementById('shop-cat').value.trim();
+      const cat = rawCat || '未分類';
+      const qty = Math.max(1, parseInt(document.getElementById('shop-qty').value, 10) || 1);
       const price = parseInt(document.getElementById('shop-price').value, 10) || 0;
       if (!name) return;
 
-      const nextItems = [{ id: Date.now(), name, cat, price, done: false }, ...appState.shopping];
+      // 只要有輸入新分類，自動記憶至常用分類清單（供之後選擇與雙人同步）
+      if (rawCat) {
+        const cats = appState.shoppingCategories || [];
+        if (!cats.some(c => c.toLowerCase() === rawCat.toLowerCase())) {
+          appState.shoppingCategories = [...cats, rawCat];
+        }
+      }
+
+      const nextItems = [{ id: Date.now(), name, cat, qty, price, done: false }, ...appState.shopping];
       appState.shopping = nextItems;
       document.getElementById('shop-name').value = '';
+      document.getElementById('shop-qty').value = '1';
       document.getElementById('shop-price').value = '';
+      closeShoppingCategoryDropdown();
       renderShopping();
-      await saveSection('shopping', { items: nextItems });
+      renderShoppingCategoryDropdown(false);
+      await saveShoppingState();
     }
 
     async function toggleShop(idx) {
@@ -1141,14 +2257,18 @@
       );
       appState.shopping = nextItems;
       renderShopping();
-      await saveSection('shopping', { items: nextItems });
+      await saveShoppingState();
     }
 
     async function deleteShop(idx) {
+      const target = appState.shopping[idx];
       const nextItems = appState.shopping.filter((_, i) => i !== idx);
       appState.shopping = nextItems;
       renderShopping();
-      await saveSection('shopping', { items: nextItems });
+      await saveShoppingState();
+      if (target && appState.shopPhotos?.[String(target.id)] && db && isAuthorized) {
+        deleteDoc(doc(db, 'trips', TRIP_ID, 'shopPhotos', String(target.id))).catch(() => {});
+      }
     }
 
     // --- 匯率換算、記帳與分帳 ---
@@ -1821,7 +2941,7 @@
       // 5. 消費明細列表（依日期分組 + 依時間由新到舊排序，台幣大深色、日幣小淺色）
       const container = document.getElementById('expense-list');
       if (!appState.expenses.items.length) {
-        container.innerHTML = '<div class="text-center text-slate-400 text-xs py-8">尚無消費紀錄，點右下角「+」即可換算匯率或新增記帳</div>';
+        container.innerHTML = '<div class="text-center text-slate-400 text-xs py-8">尚無消費紀錄，點上方「+」即可換算匯率或新增記帳</div>';
         return;
       }
 
@@ -2033,7 +3153,7 @@
       const payload = {
         vouchers: appState.vouchers,
         itinerary: { days: appState.itinerary },
-        shopping: { items: appState.shopping },
+        shopping: { items: appState.shopping, categories: appState.shoppingCategories },
         expenses: appState.expenses
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -2065,7 +3185,10 @@
           }
           if (parsed.shopping) {
             const items = Array.isArray(parsed.shopping) ? parsed.shopping : (parsed.shopping.items || []);
-            tasks.push(saveSection('shopping', { items }));
+            const categories = Array.isArray(parsed.shopping.categories)
+              ? parsed.shopping.categories
+              : (appState.shoppingCategories || [...DEFAULT_SHOPPING_CATEGORIES]);
+            tasks.push(saveSection('shopping', { items, categories }));
           }
           if (parsed.expenses) {
             const items = Array.isArray(parsed.expenses) ? parsed.expenses : (parsed.expenses.items || []);
@@ -2123,7 +3246,6 @@
       document.getElementById('tab-' + tabId).classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
       document.getElementById('nav-' + tabId).classList.add('active');
-      updateFabVisibility();
     }
 
     // --- Google 登入 / 登出 ---
@@ -2189,7 +3311,145 @@
         return;
       }
       const toggleEl = e.target.closest('[data-toggle-shop]');
-      if (toggleEl) toggleShop(Number(toggleEl.dataset.toggleShop));
+      if (toggleEl) {
+        toggleShop(Number(toggleEl.dataset.toggleShop));
+        return;
+      }
+      const openEl = e.target.closest('[data-open-shop]');
+      if (openEl) {
+        openShoppingDetailModal(Number(openEl.dataset.openShop));
+      }
+    });
+
+    // 待買項目內容懸浮視窗事件
+    document.getElementById('shop-detail-photo-area').addEventListener('click', (e) => {
+      if (e.target.closest('[data-pick-shop-photo]')) {
+        document.getElementById('input-shop-photo-upload').click();
+        return;
+      }
+      if (e.target.closest('[data-remove-shop-photo]')) {
+        removeCurrentShopPhoto();
+        return;
+      }
+      if (e.target.closest('[data-open-shop-photo]')) {
+        const item = editingShopIdx !== null ? appState.shopping[editingShopIdx] : null;
+        if (item) {
+          openPhotoLightbox(item.name, appState.shopPhotos?.[String(item.id)] || '');
+        }
+      }
+    });
+    document.getElementById('input-shop-photo-upload').addEventListener('change', handleShopPhotoUpload);
+    document.getElementById('btn-close-photo-lightbox').addEventListener('click', closePhotoLightbox);
+    document.getElementById('modal-photo-lightbox').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-photo-lightbox') closePhotoLightbox();
+    });
+
+    document.getElementById('btn-shop-detail-toggle').addEventListener('click', () => {
+      editingShopDone = !editingShopDone;
+      updateShopDetailToggleUI();
+    });
+    document.getElementById('shop-detail-cat').addEventListener('input', renderShopDetailCouponBar);
+    document.getElementById('shop-detail-coupon-bar').addEventListener('click', (e) => {
+      const openBtn = e.target.closest('[data-open-store-coupon]');
+      if (openBtn) {
+        openCouponViewer(openBtn.dataset.openStoreCoupon, 0);
+        return;
+      }
+      const uploadBtn = e.target.closest('[data-upload-store-coupon]');
+      if (uploadBtn) {
+        const cat = uploadBtn.dataset.uploadStoreCoupon;
+        openCouponsManager(cat);
+      }
+    });
+    document.getElementById('shop-detail-price').addEventListener('input', updateShopDetailPreviews);
+    document.getElementById('shop-detail-url').addEventListener('input', updateShopDetailPreviews);
+    document.getElementById('btn-close-shop-detail-x').addEventListener('click', closeShoppingDetailModal);
+    document.getElementById('btn-cancel-shop-detail').addEventListener('click', closeShoppingDetailModal);
+    document.getElementById('btn-save-shop-detail').addEventListener('click', saveShoppingDetail);
+    document.getElementById('btn-delete-shop-detail').addEventListener('click', deleteShoppingFromDetail);
+    document.getElementById('modal-shopping-detail').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-shopping-detail') closeShoppingDetailModal();
+    });
+
+    // 優惠券管理與全幅檢視器事件
+    document.getElementById('btn-shop-quick-coupons').addEventListener('click', openQuickCouponsModal);
+    document.getElementById('btn-close-quick-coupons').addEventListener('click', closeQuickCouponsModal);
+    document.getElementById('btn-close-quick-coupons-bottom').addEventListener('click', closeQuickCouponsModal);
+    document.getElementById('modal-quick-coupons').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-quick-coupons') closeQuickCouponsModal();
+    });
+    document.getElementById('quick-coupons-cat-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-quick-open-coupon-cat]');
+      if (btn) {
+        const cat = btn.dataset.quickOpenCouponCat;
+        closeQuickCouponsModal();
+        openCouponViewer(cat, 0);
+      }
+    });
+    document.getElementById('btn-quick-to-manage-coupons').addEventListener('click', () => {
+      closeQuickCouponsModal();
+      openCouponsManager(null);
+    });
+
+    document.getElementById('btn-open-coupons-manager').addEventListener('click', () => openCouponsManager(null));
+    document.getElementById('btn-close-coupons-x').addEventListener('click', closeCouponsManager);
+    document.getElementById('btn-close-coupons-items-x').addEventListener('click', closeCouponsManager);
+    document.getElementById('modal-coupons').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-coupons') closeCouponsManager();
+    });
+    document.getElementById('btn-coupon-add-cat').addEventListener('click', addCategoryFromCouponsManager);
+    document.getElementById('btn-coupons-back').addEventListener('click', () => {
+      activeCouponCategory = null;
+      renderCouponsUI();
+    });
+    document.getElementById('coupons-category-list').addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-delete-coupon-cat]');
+      if (delBtn) {
+        deleteShoppingCategory(delBtn.dataset.deleteCouponCat);
+        return;
+      }
+      const openBtn = e.target.closest('[data-open-coupon-cat]');
+      if (openBtn) {
+        activeCouponCategory = openBtn.dataset.openCouponCat;
+        renderCouponsUI();
+      }
+    });
+    document.getElementById('input-coupon-upload').addEventListener('change', handleCouponImageUpload);
+    document.getElementById('coupons-item-list').addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-delete-coupon-id]');
+      if (delBtn) {
+        deleteCouponById(delBtn.dataset.deleteCouponId);
+        return;
+      }
+      const viewBtn = e.target.closest('[data-view-coupon-idx]');
+      if (viewBtn && activeCouponCategory) {
+        openCouponViewer(activeCouponCategory, Number(viewBtn.dataset.viewCouponIdx));
+      }
+    });
+    document.getElementById('btn-close-coupon-viewer').addEventListener('click', closeCouponViewer);
+    document.getElementById('btn-viewer-prev').addEventListener('click', () => {
+      const items = getCouponsForCategory(viewerCouponCategory);
+      if (!items.length) return;
+      viewerCouponIndex = (viewerCouponIndex - 1 + items.length) % items.length;
+      renderCouponViewer();
+    });
+    document.getElementById('btn-viewer-next').addEventListener('click', () => {
+      const items = getCouponsForCategory(viewerCouponCategory);
+      if (!items.length) return;
+      viewerCouponIndex = (viewerCouponIndex + 1) % items.length;
+      renderCouponViewer();
+    });
+    document.getElementById('viewer-thumbs').addEventListener('click', (e) => {
+      const thumbBtn = e.target.closest('[data-viewer-thumb]');
+      if (thumbBtn) {
+        viewerCouponIndex = Number(thumbBtn.dataset.viewerThumb);
+        renderCouponViewer();
+      }
+    });
+    document.getElementById('btn-viewer-manage').addEventListener('click', () => {
+      const cat = viewerCouponCategory;
+      closeCouponViewer();
+      if (cat) openCouponsManager(cat);
     });
 
     document.getElementById('expense-list').addEventListener('click', (e) => {
@@ -2254,6 +3514,39 @@
     document.getElementById('btn-cancel-itinerary').addEventListener('click', closeAddItineraryModal);
     document.getElementById('btn-save-itinerary').addEventListener('click', saveNewItinerary);
     document.getElementById('btn-add-shop').addEventListener('click', addShoppingItem);
+
+    // 待買分類組合框互動（可輸入、展開選擇、刪除分類）
+    document.getElementById('shop-cat').addEventListener('focus', () => openShoppingCategoryDropdown(false));
+    document.getElementById('shop-cat').addEventListener('input', () => openShoppingCategoryDropdown(true));
+    document.getElementById('btn-toggle-shop-cat').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const dd = document.getElementById('shop-cat-dropdown');
+      if (dd.classList.contains('hidden')) openShoppingCategoryDropdown(false);
+      else closeShoppingCategoryDropdown();
+    });
+    document.getElementById('shop-cat-dropdown').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const delBtn = e.target.closest('[data-delete-shop-cat]');
+      if (delBtn) {
+        deleteShoppingCategory(delBtn.dataset.deleteShopCat);
+        return;
+      }
+      const addBtn = e.target.closest('[data-add-shop-cat]');
+      if (addBtn) {
+        addCustomShoppingCategory(addBtn.dataset.addShopCat);
+        return;
+      }
+      const selBtn = e.target.closest('[data-select-shop-cat]');
+      if (selBtn) {
+        document.getElementById('shop-cat').value = selBtn.dataset.selectShopCat;
+        closeShoppingCategoryDropdown();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#shop-cat-wrapper')) {
+        closeShoppingCategoryDropdown();
+      }
+    });
     document.getElementById('fx-rate').addEventListener('change', updateRate);
     document.getElementById('calc-jpy').addEventListener('input', calcFromJPY);
     document.getElementById('calc-twd').addEventListener('input', calcFromTWD);
