@@ -1,0 +1,16 @@
+# 本地敏感資料與初始匯入檔（嚴禁上傳至公開 GitHub Repo）
+*.local.json
+seed-data*.json
+okinawa_trip_backup*.json
+
+# 含有私人 Email 白名單或管理設定之 Firebase 檔（僅本機 CLI 部署用，不公開上傳）
+firestore.rules
+firestore.indexes.json
+firebase.json
+.firebaserc
+.firebase/
+firebase-debug.log*
+
+# 系統與編輯器暫存檔
+.DS_Store
+Thumbs.db
