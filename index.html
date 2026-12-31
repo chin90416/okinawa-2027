@@ -204,9 +204,16 @@
               <i class="fa-solid fa-pen text-xs"></i>
             </button>
           </div>
-          <div id="itinerary-edit-banner" class="hidden mt-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold flex items-center justify-between gap-2">
-            <span><i class="fa-solid fa-pen-to-square mr-1"></i>編輯模式：可修改或刪除行程項目</span>
-            <button type="button" id="btn-exit-itinerary-edit" class="font-bold text-amber-900 underline">完成</button>
+          <div id="itinerary-edit-banner" class="hidden mt-1.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold flex items-center justify-between gap-2 flex-wrap">
+            <span><i class="fa-solid fa-pen-to-square mr-1"></i>編輯模式：可修改、刪除或匯入行程</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="inline-flex items-center gap-1 bg-sky-600 hover:bg-sky-700 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] cursor-pointer transition">
+                <i class="fa-solid fa-file-import"></i>
+                <span>一鍵匯入行程</span>
+                <input id="input-import-itinerary-json" type="file" accept=".json" class="hidden" />
+              </label>
+              <button type="button" id="btn-exit-itinerary-edit" class="font-bold text-amber-900 underline px-1">完成</button>
+            </div>
           </div>
         </div>
 
@@ -4625,6 +4632,84 @@
       URL.revokeObjectURL(url);
     }
 
+    function normalizeImportedItineraryDays(parsed) {
+      if (!parsed || typeof parsed !== 'object') return null;
+      const rawDays = parsed.itinerary?.days || parsed.itinerary || parsed.days || parsed;
+      if (!rawDays || typeof rawDays !== 'object') return null;
+
+      const hasDayKey = ['1', '2', '3', '4'].some(k => Array.isArray(rawDays[k]));
+      if (!hasDayKey) return null;
+
+      const nowBase = Date.now();
+      const result = { '1': [], '2': [], '3': [], '4': [] };
+      ['1', '2', '3', '4'].forEach(dayKey => {
+        const arr = Array.isArray(rawDays[dayKey]) ? rawDays[dayKey] : [];
+        const normalized = arr
+          .filter(it => it && typeof it === 'object' && String(it.title || '').trim())
+          .map((it, idx) => {
+            const range = parseItineraryTimeRange(it);
+            const startTime = range.start || '彈性';
+            const endTime = range.end || '';
+            const time = endTime ? `${startTime} - ${endTime}` : startTime;
+            return {
+              id: String(it.id || `it_${dayKey}_${nowBase}_${idx}_${Math.random().toString(36).slice(2, 5)}`),
+              time,
+              startTime,
+              endTime,
+              title: String(it.title || '').trim(),
+              note: String(it.note || '').trim(),
+              mapUrl: String(it.mapUrl || '').trim()
+            };
+          });
+
+        normalized.sort((a, b) => {
+          const pa = parseHHMM(a.startTime);
+          const pb = parseHHMM(b.startTime);
+          const va = pa ? pa.h * 60 + pa.min : 9999;
+          const vb = pb ? pb.h * 60 + pb.min : 9999;
+          return va - vb;
+        });
+
+        result[dayKey] = normalized;
+      });
+      return result;
+    }
+
+    function handleImportItineraryJson(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const normalizedDays = normalizeImportedItineraryDays(parsed);
+          if (!normalizedDays) {
+            alert('檔案中找不到有效的 Day 1～Day 4 行程格式');
+            return;
+          }
+
+          const summary = ['1', '2', '3', '4']
+            .map(k => `Day ${k}：${normalizedDays[k].length} 筆`)
+            .join('\n');
+          if (!confirm(`確認一鍵匯入以下行程？（僅更新行程，不影響憑證／待買／優惠券／記帳）\n\n${summary}`)) {
+            return;
+          }
+
+          appState.itinerary = normalizedDays;
+          renderItinerary();
+          await saveSection('itinerary', { days: normalizedDays });
+          setItineraryEditMode(false);
+          showToast('行程已一鍵匯入並同步至雲端');
+        } catch (err) {
+          console.error('匯入行程失敗：', err);
+          alert('JSON 檔案格式錯誤，無法匯入行程');
+        }
+      };
+      reader.readAsText(file);
+    }
+
     function handleImportJsonFile(event) {
       const file = event.target.files?.[0];
       event.target.value = '';
@@ -4640,7 +4725,7 @@
             tasks.push(saveSection('vouchers', parsed.vouchers));
           }
           if (parsed.itinerary) {
-            const days = parsed.itinerary.days || parsed.itinerary;
+            const days = normalizeImportedItineraryDays(parsed) || (parsed.itinerary.days || parsed.itinerary);
             tasks.push(saveSection('itinerary', { days }));
           }
           if (parsed.shopping) {
@@ -4871,6 +4956,7 @@
     document.getElementById('btn-exit-itinerary-edit').addEventListener('click', () => {
       setItineraryEditMode(false);
     });
+    document.getElementById('input-import-itinerary-json').addEventListener('change', handleImportItineraryJson);
 
     document.getElementById('shopping-list').addEventListener('click', (e) => {
       const delBtn = e.target.closest('[data-delete-shop]');
