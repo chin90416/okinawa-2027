@@ -48,6 +48,19 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* 金額輸入框右側半透明漸層國旗浮水印 */
+    .currency-flag-mask {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.25) 28%, rgba(0, 0, 0, 0.9) 100%);
+      mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.25) 28%, rgba(0, 0, 0, 0.9) 100%);
+    }
+    .currency-input-clean::-webkit-outer-spin-button,
+    .currency-input-clean::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .currency-input-clean {
+      -moz-appearance: textfield;
+    }
   </style>
 </head>
 <body>
@@ -184,13 +197,27 @@
                 <div id="shop-cat-dropdown" class="hidden absolute right-0 left-0 sm:left-auto sm:w-48 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-30 max-h-56 overflow-y-auto py-1"></div>
               </div>
             </div>
-            <div class="flex gap-2">
-              <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2.5 w-24 shrink-0 focus-within:ring-2 focus-within:ring-sky-500">
-                <span class="text-xs font-bold text-slate-400 mr-1">數量</span>
+            <div class="flex items-center gap-1.5">
+              <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2 w-[76px] shrink-0 focus-within:ring-2 focus-within:ring-sky-500">
+                <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap shrink-0 mr-1">數量</span>
                 <input id="shop-qty" type="number" min="1" value="1" inputmode="numeric" aria-label="購買數量" class="w-full min-w-0 bg-transparent py-2 text-sm font-mono font-bold text-slate-800 text-center focus:outline-none" />
               </div>
-              <input id="shop-price" type="number" inputmode="numeric" placeholder="預估日圓 (選填)" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
-              <button id="btn-add-shop" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2 rounded-xl text-sm shrink-0 transition">新增</button>
+              <input id="shop-price" type="number" inputmode="numeric" placeholder="預估日圓" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <button type="button" id="btn-shop-new-photo" aria-label="上傳商品照片" title="附加商品照片" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-700 border border-slate-200 flex items-center justify-center shrink-0 transition relative">
+                <i class="fa-solid fa-camera text-sm"></i>
+              </button>
+              <input id="input-shop-new-photo" type="file" accept="image/*" class="hidden" />
+              <button id="btn-add-shop" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-3.5 py-2 rounded-xl text-sm shrink-0 transition">新增</button>
+            </div>
+            <!-- 已選取待上傳的商品照片預覽列 -->
+            <div id="shop-new-photo-preview" class="hidden mt-2 flex items-center justify-between gap-2 bg-sky-50/80 border border-sky-200 rounded-xl px-2.5 py-1.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <img id="shop-new-photo-thumb" src="" alt="待上傳商品照片" class="w-9 h-9 rounded-lg object-cover border border-sky-200 bg-white shrink-0" />
+                <span class="text-xs font-semibold text-sky-900 truncate">已附加商品照片（按新增一併上傳）</span>
+              </div>
+              <button type="button" id="btn-clear-shop-new-photo" class="text-slate-400 hover:text-rose-500 p-1 shrink-0" aria-label="移除已選照片">
+                <i class="fa-solid fa-xmark text-xs"></i>
+              </button>
             </div>
           </div>
         </div>
@@ -200,27 +227,26 @@
 
       <!-- TAB 4: 記帳與分帳 -->
       <section id="tab-currency" class="tab-content hidden space-y-4 pb-4">
-        <!-- 置頂總花費卡（台幣大深色為主、日幣小淺色為輔，整合置頂 + 按鈕避免遮擋列表操作鍵） -->
+        <!-- 置頂總花費卡（台幣大深色為主、日幣小淺色為輔，右側垂直置中 + 按鈕） -->
         <div class="sticky top-[80px] z-20 -mx-4 px-4 pt-2 pb-2 bg-[#f0f9ff]/95 backdrop-blur-md">
           <div class="card p-4 border-sky-200 shadow-md space-y-3">
-            <div class="flex items-stretch justify-between gap-3">
+            <div class="flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <div class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
                   <i class="fa-solid fa-wallet text-sky-500"></i>
                   <span>旅遊總花費</span>
                   <span id="expense-count-badge" class="bg-sky-100 text-sky-700 text-[10px] px-1.5 py-0.5 rounded-full font-bold">0 筆</span>
                 </div>
-                <div id="total-twd" class="text-3xl font-extrabold text-slate-900 font-mono tracking-tight mt-1 leading-none">NT$ 0</div>
-                <div id="total-jpy" class="text-xs font-medium text-slate-400 font-mono mt-1.5">日幣合計 ¥0</div>
+                <div id="total-twd" class="text-3xl font-extrabold text-slate-900 font-mono tracking-tight mt-1.5 leading-none">NT$ 0</div>
+                <div class="text-xs font-medium text-slate-400 font-mono mt-1.5 flex items-center gap-1.5 flex-wrap">
+                  <span id="total-jpy">日幣合計 ¥0</span>
+                  <span class="text-slate-300">·</span>
+                  <span class="text-[11px] text-slate-400">匯率 <span id="rate-display">0.215</span></span>
+                </div>
               </div>
-              <div class="flex flex-col items-end justify-between gap-2 shrink-0">
-                <button id="btn-open-rate-calc" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-mono font-bold px-2.5 py-1 rounded-xl transition" title="點此開啟匯率換算與記帳">
-                  <i class="fa-solid fa-arrow-right-arrow-left text-amber-500 mr-1"></i>1¥ = <span id="rate-display">0.215</span>
-                </button>
-                <button id="fab-add-expense" aria-label="新增記帳或換算匯率" title="新增記帳 / 匯率換算" class="w-11 h-11 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-md flex items-center justify-center text-xl transition ring-4 ring-emerald-100">
-                  <i class="fa-solid fa-plus"></i>
-                </button>
-              </div>
+              <button id="fab-add-expense" aria-label="新增記帳或換算匯率" title="新增記帳 / 匯率換算" class="w-12 h-12 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-md flex items-center justify-center text-2xl shrink-0 transition ring-4 ring-emerald-100">
+                <i class="fa-solid fa-plus"></i>
+              </button>
             </div>
             <!-- 個人視角即時欠款摘要條 -->
             <div id="my-balance-banner" class="rounded-xl px-3 py-2 text-xs font-bold flex items-center justify-between gap-2 bg-slate-50 text-slate-600 border border-slate-100">
@@ -295,6 +321,27 @@
             <i class="fa-solid fa-store"></i>
             <span>開啟優惠券與商店分類管理</span>
           </button>
+        </div>
+
+        <!-- 匯率設定（全站共用：記帳、分帳與待買台幣預估） -->
+        <div class="card p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-sky-900 flex items-center gap-2">
+              <i class="fa-solid fa-arrow-right-arrow-left text-amber-500"></i>日圓匯率設定
+            </h2>
+            <span class="text-[11px] text-slate-400">同步至記帳與待買頁</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex-1 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+              <span class="text-xs font-bold text-slate-500 whitespace-nowrap">1 JPY =</span>
+              <input id="fx-rate" type="number" step="0.001" min="0.001" value="0.215" class="w-full min-w-0 bg-white border border-slate-200 rounded-lg px-2 py-1 text-center font-mono font-bold text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <span class="text-xs font-bold text-slate-500 whitespace-nowrap">TWD</span>
+            </div>
+            <button type="button" id="btn-save-fx-rate" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs shrink-0 transition">儲存</button>
+          </div>
+          <div id="fx-rate-preview" class="text-[11px] font-mono text-slate-500 bg-slate-50 rounded-lg px-3 py-1.5">
+            試算參考：¥1,000 ≈ NT$ 215 ｜ ¥10,000 ≈ NT$ 2,150
+          </div>
         </div>
 
         <!-- 帳號與離線快取狀態 -->
@@ -374,25 +421,39 @@
           <i class="fa-solid fa-coins text-amber-500"></i>新增記帳 / 匯率換算
         </h3>
         <div class="flex items-center gap-2">
-          <label class="flex items-center gap-1 text-xs text-slate-500">
-            匯率
-            <input id="fx-rate" type="number" step="0.001" value="0.215" class="w-16 bg-slate-100 border border-slate-200 rounded-lg px-1.5 py-1 text-center font-mono font-bold text-slate-700" />
-          </label>
+          <span class="text-[11px] font-mono font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+            1¥ = <span id="modal-rate-display">0.215</span>
+          </span>
           <button id="btn-close-expense-x" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center" aria-label="關閉">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
       </div>
 
-      <!-- 雙向金額換算 -->
+      <!-- 雙向金額換算（右側半透明漸層中華民國／日本國旗） -->
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="text-xs font-semibold text-slate-700 block mb-1">台幣 TWD (NT$)</label>
-          <input id="calc-twd" type="number" inputmode="numeric" placeholder="215" class="w-full bg-sky-50/70 border border-sky-200 rounded-xl px-3 py-2.5 text-lg font-extrabold font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <label for="calc-twd" class="text-xs font-semibold text-slate-700 block mb-1">台幣 TWD (NT$)</label>
+          <div class="relative overflow-hidden rounded-xl bg-sky-50/70 border border-sky-200 focus-within:ring-2 focus-within:ring-sky-500">
+            <svg viewBox="0 0 90 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true" class="currency-flag-mask pointer-events-none select-none absolute inset-y-0 right-0 h-full w-[70%] opacity-[0.34]">
+              <rect width="90" height="60" fill="#FE0000" />
+              <rect width="45" height="30" fill="#000095" />
+              <polygon fill="#FFFFFF" points="22.50,3.75 23.96,9.57 28.13,5.26 26.48,11.02 32.24,9.38 27.93,13.54 33.75,15.00 27.93,16.46 32.24,20.63 26.48,18.98 28.13,24.74 23.96,20.43 22.50,26.25 21.04,20.43 16.88,24.74 18.52,18.98 12.76,20.63 17.07,16.46 11.25,15.00 17.07,13.54 12.76,9.38 18.52,11.02 16.87,5.26 21.04,9.57" />
+              <circle cx="22.5" cy="15" r="6.56" fill="#000095" />
+              <circle cx="22.5" cy="15" r="5.625" fill="#FFFFFF" />
+            </svg>
+            <input id="calc-twd" type="number" inputmode="numeric" placeholder="215" class="currency-input-clean relative z-10 w-full bg-transparent px-3 py-2.5 text-lg font-extrabold font-mono text-slate-900 focus:outline-none" />
+          </div>
         </div>
         <div>
-          <label class="text-xs text-slate-500 block mb-1">日圓 JPY (¥)</label>
-          <input id="calc-jpy" type="number" inputmode="numeric" placeholder="1000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-lg font-bold font-mono text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <label for="calc-jpy" class="text-xs text-slate-500 block mb-1">日圓 JPY (¥)</label>
+          <div class="relative overflow-hidden rounded-xl bg-slate-50 border border-slate-200 focus-within:ring-2 focus-within:ring-sky-500">
+            <svg viewBox="0 0 90 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true" class="currency-flag-mask pointer-events-none select-none absolute inset-y-0 right-0 h-full w-[70%] opacity-[0.42]">
+              <rect width="90" height="60" fill="#FFFFFF" />
+              <circle cx="45" cy="30" r="18" fill="#BC002D" />
+            </svg>
+            <input id="calc-jpy" type="number" inputmode="numeric" placeholder="1000" class="currency-input-clean relative z-10 w-full bg-transparent px-3 py-2.5 text-lg font-bold font-mono text-slate-800 focus:outline-none" />
+          </div>
         </div>
       </div>
 
@@ -493,26 +554,41 @@
     </div>
   </div>
 
-  <!-- 待買項目內容懸浮視窗 -->
+  <!-- 待買項目內容懸浮視窗（預設檢視模式，點右上角鉛筆按鈕才進入編輯模式） -->
   <div id="modal-shopping-detail" class="fixed inset-0 bg-slate-900/55 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-md p-5 space-y-3.5 max-h-[90vh] overflow-y-auto shadow-2xl">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+        <h3 id="shop-detail-modal-title" class="font-bold text-base text-slate-800 flex items-center gap-2">
           <i class="fa-solid fa-bag-shopping text-sky-500"></i>待買項目內容
         </h3>
-        <div class="flex items-center gap-2">
-          <button type="button" id="btn-shop-detail-toggle" class="text-xs font-bold px-2.5 py-1 rounded-full border transition"></button>
+        <div class="flex items-center gap-1.5">
+          <!-- 檢視模式：唯讀狀態徽章 + 鉛筆編輯鈕 -->
+          <span id="shop-detail-status-badge" class="text-xs font-bold px-2.5 py-1 rounded-full border"></span>
+          <button type="button" id="btn-shop-detail-enter-edit" class="w-8 h-8 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-700 flex items-center justify-center transition" title="編輯此項目" aria-label="編輯此項目">
+            <i class="fa-solid fa-pen text-xs"></i>
+          </button>
+          <!-- 編輯模式：可切換購買狀態 -->
+          <button type="button" id="btn-shop-detail-toggle" class="hidden text-xs font-bold px-2.5 py-1 rounded-full border transition"></button>
           <button type="button" id="btn-close-shop-detail-x" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center" aria-label="關閉">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
       </div>
 
-      <div class="space-y-3">
-        <!-- 最上方：商品參考照片上傳與顯示 -->
-        <div id="shop-detail-photo-area"></div>
-        <input id="input-shop-photo-upload" type="file" accept="image/*" class="hidden" />
+      <!-- 最上方：商品參考照片（檢視模式僅可點擊放大；編輯模式才可上傳／更換／移除） -->
+      <div id="shop-detail-photo-area"></div>
+      <input id="input-shop-photo-upload" type="file" accept="image/*" class="hidden" />
 
+      <!-- 檢視模式內容（純顯示資訊、無輸入框與刪除鍵，防誤觸誤刪） -->
+      <div id="shop-detail-view-body" class="space-y-3">
+        <div id="shop-detail-view-info" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 對應商店優惠券快捷按鍵（檢視與編輯皆可直接開啟優惠券） -->
+      <div id="shop-detail-coupon-bar"></div>
+
+      <!-- 編輯模式表單（點鉛筆按鈕後顯示） -->
+      <div id="shop-detail-edit-body" class="hidden space-y-3">
         <div>
           <label for="shop-detail-name" class="text-xs font-semibold text-slate-600 block mb-1">商品名稱</label>
           <input id="shop-detail-name" type="text" placeholder="商品名稱" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
@@ -529,9 +605,6 @@
             <input id="shop-detail-qty" type="number" min="1" inputmode="numeric" placeholder="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
         </div>
-
-        <!-- 對應商店優惠券快捷按鍵 -->
-        <div id="shop-detail-coupon-bar"></div>
 
         <div>
           <div class="flex items-center justify-between mb-1">
@@ -557,11 +630,17 @@
         </div>
       </div>
 
-      <div class="flex gap-2 pt-1">
+      <!-- 檢視模式底部按鈕 -->
+      <div id="shop-detail-view-footer" class="pt-1">
+        <button type="button" id="btn-close-shop-detail-view" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">關閉</button>
+      </div>
+
+      <!-- 編輯模式底部按鈕 -->
+      <div id="shop-detail-edit-footer" class="hidden flex gap-2 pt-1">
         <button type="button" id="btn-delete-shop-detail" class="px-3.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold py-2.5 rounded-xl text-sm transition" aria-label="刪除此待買項目">
           <i class="fa-solid fa-trash-can"></i>
         </button>
-        <button type="button" id="btn-cancel-shop-detail" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">關閉</button>
+        <button type="button" id="btn-cancel-shop-detail" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">取消編輯</button>
         <button type="button" id="btn-save-shop-detail" class="flex-[1.5] bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-sm transition">
           <i class="fa-solid fa-check mr-1"></i>儲存內容
         </button>
@@ -788,6 +867,8 @@
     let editingExpenseIdx = null;
     let editingShopIdx = null;
     let editingShopDone = false;
+    let editingShopMode = false;
+    let pendingNewShopPhotoDataUrl = '';
     let activeCouponCategory = null;
     let viewerCouponCategory = null;
     let viewerCouponIndex = 0;
@@ -910,6 +991,8 @@
       memberAutoRegistered = false;
       editingExpenseIdx = null;
       editingShopIdx = null;
+      editingShopMode = false;
+      pendingNewShopPhotoDataUrl = '';
       activeCouponCategory = null;
       viewerCouponCategory = null;
       viewerCouponIndex = 0;
@@ -1095,7 +1178,9 @@
           if (document.activeElement !== fxInput) {
             fxInput.value = appState.expenses.fxRate;
           }
+          updateFxRatePreviewText(appState.expenses.fxRate);
           renderExpenses();
+          renderShopping();
           updateSyncIndicators();
         },
         onError
@@ -1636,12 +1721,102 @@
       }
     }
 
-    function openShoppingDetailModal(idx) {
-      const item = appState.shopping[idx];
+    function renderShopDetailMode() {
+      const item = editingShopIdx !== null ? appState.shopping[editingShopIdx] : null;
       if (!item) return;
-      editingShopIdx = idx;
-      editingShopDone = Boolean(item.done);
 
+      const isEdit = Boolean(editingShopMode);
+      const titleEl = document.getElementById('shop-detail-modal-title');
+      const statusBadge = document.getElementById('shop-detail-status-badge');
+      const enterEditBtn = document.getElementById('btn-shop-detail-enter-edit');
+      const toggleBtn = document.getElementById('btn-shop-detail-toggle');
+      const viewBody = document.getElementById('shop-detail-view-body');
+      const editBody = document.getElementById('shop-detail-edit-body');
+      const viewFooter = document.getElementById('shop-detail-view-footer');
+      const editFooter = document.getElementById('shop-detail-edit-footer');
+
+      titleEl.innerHTML = isEdit
+        ? '<i class="fa-solid fa-pen-to-square text-sky-500"></i>編輯待買項目'
+        : '<i class="fa-solid fa-bag-shopping text-sky-500"></i>待買項目內容';
+
+      statusBadge.classList.toggle('hidden', isEdit);
+      enterEditBtn.classList.toggle('hidden', isEdit);
+      toggleBtn.classList.toggle('hidden', !isEdit);
+      viewBody.classList.toggle('hidden', isEdit);
+      editBody.classList.toggle('hidden', !isEdit);
+      viewFooter.classList.toggle('hidden', isEdit);
+      editFooter.classList.toggle('hidden', !isEdit);
+
+      if (item.done) {
+        statusBadge.className = `${isEdit ? 'hidden ' : ''}text-xs font-bold px-2.5 py-1 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200`;
+        statusBadge.innerHTML = '<i class="fa-solid fa-check mr-1"></i>已購買';
+      } else {
+        statusBadge.className = `${isEdit ? 'hidden ' : ''}text-xs font-bold px-2.5 py-1 rounded-full border bg-slate-100 text-slate-600 border-slate-200`;
+        statusBadge.innerHTML = '<i class="fa-regular fa-square mr-1"></i>未購買';
+      }
+
+      if (!isEdit) {
+        renderShopDetailViewInfo(item);
+      } else {
+        populateShopDetailEditInputs(item);
+        updateShopDetailToggleUI();
+        updateShopDetailPreviews();
+      }
+
+      renderShopDetailPhotoArea(false);
+      renderShopDetailCouponBar();
+    }
+
+    function renderShopDetailViewInfo(item) {
+      const rate = appState.expenses?.fxRate || 0.215;
+      const qty = Number(item.qty) > 0 ? Number(item.qty) : 1;
+      const price = Number(item.price) || 0;
+      const unitTwd = price ? Math.round(price * rate) : 0;
+      const totalJpy = price * qty;
+      const totalTwd = Math.round(totalJpy * rate);
+      const validUrl = safeUrl(item.url);
+      const noteText = String(item.note || '').trim();
+
+      const infoEl = document.getElementById('shop-detail-view-info');
+      infoEl.innerHTML = `
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2.5">
+          <div class="text-base font-extrabold text-slate-900 break-words leading-snug">${escapeHtml(item.name)}</div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-white border border-slate-200/80 rounded-xl px-3 py-2">
+              <div class="text-[11px] text-slate-400">分類 / 購買地點</div>
+              <div class="font-bold text-slate-800 mt-0.5 truncate">${escapeHtml(item.cat || '未分類')}</div>
+            </div>
+            <div class="bg-white border border-slate-200/80 rounded-xl px-3 py-2">
+              <div class="text-[11px] text-slate-400">購買數量</div>
+              <div class="font-mono font-extrabold text-sky-700 mt-0.5">× ${qty}</div>
+            </div>
+          </div>
+          ${price ? `
+            <div class="bg-white border border-slate-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] text-slate-400">預估金額${qty > 1 ? `（單價 ¥${price.toLocaleString()} × ${qty}）` : ''}</div>
+                <div class="font-mono font-extrabold text-sm text-slate-900 mt-0.5">約 NT$ ${(qty > 1 ? totalTwd : unitTwd).toLocaleString()}</div>
+              </div>
+              <div class="font-mono text-xs text-slate-400 shrink-0">¥${(qty > 1 ? totalJpy : price).toLocaleString()}</div>
+            </div>
+          ` : ''}
+          ${noteText ? `
+            <div class="bg-white border border-slate-200/80 rounded-xl px-3 py-2.5">
+              <div class="text-[11px] text-slate-400 mb-1">詳細備註 / 規格</div>
+              <div class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(noteText)}</div>
+            </div>
+          ` : ''}
+          ${validUrl ? `
+            <a href="${escapeHtml(validUrl)}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-bold py-2 px-3 rounded-xl text-xs transition">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>開啟商品參考連結
+            </a>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function populateShopDetailEditInputs(item) {
+      editingShopDone = Boolean(item.done);
       document.getElementById('shop-detail-name').value = item.name || '';
       document.getElementById('shop-detail-cat').value = item.cat || '';
       document.getElementById('shop-detail-qty').value = Number(item.qty) > 0 ? Number(item.qty) : 1;
@@ -1653,11 +1828,17 @@
       datalist.innerHTML = (appState.shoppingCategories || [])
         .map(c => `<option value="${escapeHtml(c)}"></option>`)
         .join('');
+    }
 
-      updateShopDetailToggleUI();
-      updateShopDetailPreviews();
-      renderShopDetailPhotoArea();
-      renderShopDetailCouponBar();
+    function openShoppingDetailModal(idx) {
+      const item = appState.shopping[idx];
+      if (!item) return;
+      editingShopIdx = idx;
+      editingShopMode = false;
+      editingShopDone = Boolean(item.done);
+
+      populateShopDetailEditInputs(item);
+      renderShopDetailMode();
 
       const modal = document.getElementById('modal-shopping-detail');
       modal.classList.remove('hidden');
@@ -1684,6 +1865,30 @@
       }
 
       const photoUrl = appState.shopPhotos?.[String(item.id)] || '';
+      if (!editingShopMode) {
+        // 檢視模式：有照片時點擊只能放大（不顯示刪除／更換）；無照片僅柔和提示
+        if (photoUrl) {
+          area.innerHTML = `
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden">
+              <button type="button" data-open-shop-photo="1" class="w-full block bg-white p-2">
+                <img src="${photoUrl}" alt="${escapeHtml(item.name)}" class="w-full max-h-60 object-contain rounded-xl mx-auto" />
+              </button>
+              <div class="px-3 py-1.5 text-center text-[11px] text-slate-400 border-t border-slate-100">
+                <i class="fa-solid fa-magnifying-glass-plus mr-1"></i>點擊照片可全螢幕放大給店員看
+              </div>
+            </div>
+          `;
+        } else {
+          area.innerHTML = `
+            <div class="w-full py-3 px-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 text-center text-[11px] text-slate-400">
+              <i class="fa-regular fa-image mr-1"></i>尚未上傳商品照片（點右上角鉛筆編輯可新增）
+            </div>
+          `;
+        }
+        return;
+      }
+
+      // 編輯模式：可放大、更換、刪除或上傳照片
       if (photoUrl) {
         area.innerHTML = `
           <div class="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden">
@@ -1691,13 +1896,13 @@
               <img src="${photoUrl}" alt="${escapeHtml(item.name)}" class="w-full max-h-56 object-contain rounded-xl mx-auto" />
             </button>
             <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
-              <span class="text-[11px] text-slate-400">點照片可全螢幕放大給店員看</span>
+              <span class="text-[11px] text-slate-400">點照片可放大檢視</span>
               <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" data-pick-shop-photo="1" class="bg-sky-100 hover:bg-sky-200 text-sky-800 font-semibold px-2.5 py-1 rounded-lg transition">
                   <i class="fa-solid fa-camera mr-1"></i>更換
                 </button>
                 <button type="button" data-remove-shop-photo="1" class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-2.5 py-1 rounded-lg transition">
-                  <i class="fa-solid fa-trash-can mr-1"></i>移除
+                  <i class="fa-solid fa-trash-can mr-1"></i>刪除照片
                 </button>
               </div>
             </div>
@@ -1708,7 +1913,7 @@
           <button type="button" data-pick-shop-photo="1" class="w-full py-4 px-3 rounded-2xl border-2 border-dashed border-sky-200 bg-sky-50/50 hover:bg-sky-50 text-sky-700 transition flex flex-col items-center justify-center gap-1">
             <i class="fa-solid fa-camera text-xl text-sky-500"></i>
             <span class="text-xs font-bold">上傳商品參考照片</span>
-            <span class="text-[11px] text-slate-400">拍照或從相簿選擇，之後點開此視窗即可直接看圖</span>
+            <span class="text-[11px] text-slate-400">拍照或從相簿選擇，儲存後點開即可直接看圖</span>
           </button>
         `;
       }
@@ -1777,7 +1982,10 @@
     function renderShopDetailCouponBar() {
       const bar = document.getElementById('shop-detail-coupon-bar');
       if (!bar) return;
-      const catName = document.getElementById('shop-detail-cat').value.trim();
+      const item = editingShopIdx !== null ? appState.shopping[editingShopIdx] : null;
+      const catName = editingShopMode
+        ? document.getElementById('shop-detail-cat').value.trim()
+        : String(item?.cat || '').trim();
       if (!catName) {
         bar.innerHTML = '';
         return;
@@ -1794,13 +2002,15 @@
             <span class="bg-white/25 text-white px-2 py-0.5 rounded-full text-[11px] font-mono shrink-0">${matched.length} 張</span>
           </button>
         `;
-      } else {
+      } else if (editingShopMode) {
         bar.innerHTML = `
           <button type="button" data-upload-store-coupon="${escapeHtml(catName)}" class="w-full bg-amber-50 hover:bg-amber-100 border border-dashed border-amber-300 text-amber-800 font-semibold py-2 px-3 rounded-xl text-xs flex items-center justify-between gap-2 transition">
             <span class="truncate"><i class="fa-solid fa-ticket text-amber-500 mr-1.5"></i>「${escapeHtml(catName)}」尚未上傳優惠券</span>
             <span class="text-[11px] font-bold text-amber-700 shrink-0">前往上傳 <i class="fa-solid fa-chevron-right text-[10px]"></i></span>
           </button>
         `;
+      } else {
+        bar.innerHTML = '';
       }
     }
 
@@ -2174,6 +2384,7 @@
 
     function closeShoppingDetailModal() {
       editingShopIdx = null;
+      editingShopMode = false;
       const modal = document.getElementById('modal-shopping-detail');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
@@ -2208,7 +2419,8 @@
       );
 
       appState.shopping = nextItems;
-      closeShoppingDetailModal();
+      editingShopMode = false;
+      renderShopDetailMode();
       renderShopping();
       renderShoppingCategoryDropdown(false);
       await saveShoppingState();
@@ -2224,13 +2436,51 @@
       await deleteShop(idxToDelete);
     }
 
+    function updateNewShopPhotoPreviewUI() {
+      const btn = document.getElementById('btn-shop-new-photo');
+      const previewRow = document.getElementById('shop-new-photo-preview');
+      const thumb = document.getElementById('shop-new-photo-thumb');
+      if (pendingNewShopPhotoDataUrl) {
+        btn.className = 'w-10 h-10 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-700 border border-emerald-300 flex items-center justify-center shrink-0 transition relative';
+        btn.innerHTML = '<i class="fa-solid fa-camera text-sm"></i><span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-600 text-white text-[8px] flex items-center justify-center"><i class="fa-solid fa-check"></i></span>';
+        thumb.src = pendingNewShopPhotoDataUrl;
+        previewRow.classList.remove('hidden');
+      } else {
+        btn.className = 'w-10 h-10 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-700 border border-slate-200 flex items-center justify-center shrink-0 transition relative';
+        btn.innerHTML = '<i class="fa-solid fa-camera text-sm"></i>';
+        thumb.src = '';
+        previewRow.classList.add('hidden');
+      }
+    }
+
+    async function handlePickNewShopPhoto(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      const btn = document.getElementById('btn-shop-new-photo');
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-sm"></i>';
+      try {
+        pendingNewShopPhotoDataUrl = await compressCouponImage(file);
+        updateNewShopPhotoPreviewUI();
+        showToast('已選取商品照片，按下新增即可一併上傳');
+      } catch (err) {
+        console.error('處理商品照片失敗：', err);
+        pendingNewShopPhotoDataUrl = '';
+        updateNewShopPhotoPreviewUI();
+        alert('處理商品照片失敗：' + (err?.message || '請稍後再試'));
+      }
+    }
+
     async function addShoppingItem() {
       const name = document.getElementById('shop-name').value.trim();
       const rawCat = document.getElementById('shop-cat').value.trim();
       const cat = rawCat || '未分類';
       const qty = Math.max(1, parseInt(document.getElementById('shop-qty').value, 10) || 1);
       const price = parseInt(document.getElementById('shop-price').value, 10) || 0;
-      if (!name) return;
+      if (!name) {
+        showToast('請先輸入商品名稱');
+        return;
+      }
 
       // 只要有輸入新分類，自動記憶至常用分類清單（供之後選擇與雙人同步）
       if (rawCat) {
@@ -2240,15 +2490,38 @@
         }
       }
 
-      const nextItems = [{ id: Date.now(), name, cat, qty, price, done: false }, ...appState.shopping];
+      const newId = Date.now();
+      const attachedPhoto = pendingNewShopPhotoDataUrl;
+      const nextItems = [{ id: newId, name, cat, qty, price, done: false }, ...appState.shopping];
       appState.shopping = nextItems;
+
+      if (attachedPhoto) {
+        appState.shopPhotos = { ...appState.shopPhotos, [String(newId)]: attachedPhoto };
+      }
+
+      pendingNewShopPhotoDataUrl = '';
+      updateNewShopPhotoPreviewUI();
       document.getElementById('shop-name').value = '';
       document.getElementById('shop-qty').value = '1';
       document.getElementById('shop-price').value = '';
       closeShoppingCategoryDropdown();
       renderShopping();
       renderShoppingCategoryDropdown(false);
-      await saveShoppingState();
+
+      const tasks = [saveShoppingState()];
+      if (attachedPhoto && db && isAuthorized) {
+        tasks.push(
+          setDoc(doc(db, 'trips', TRIP_ID, 'shopPhotos', String(newId)), {
+            itemId: String(newId),
+            imageDataUrl: attachedPhoto,
+            updatedAt: new Date().toISOString()
+          })
+        );
+      }
+      await Promise.all(tasks);
+      if (attachedPhoto) {
+        showToast('已新增待買項目並上傳商品照片');
+      }
     }
 
     async function toggleShop(idx) {
@@ -2408,12 +2681,29 @@
       updateExpenseSplitPreview();
     }
 
+    function updateFxRatePreviewText(rateVal) {
+      const r = Number(rateVal) > 0 ? Number(rateVal) : 0.215;
+      const previewEl = document.getElementById('fx-rate-preview');
+      if (previewEl) {
+        previewEl.textContent = `試算參考：¥1,000 ≈ NT$ ${Math.round(1000 * r).toLocaleString()} ｜ ¥10,000 ≈ NT$ ${Math.round(10000 * r).toLocaleString()}`;
+      }
+      const modalRateEl = document.getElementById('modal-rate-display');
+      if (modalRateEl) {
+        modalRateEl.textContent = String(r);
+      }
+    }
+
     async function updateRate() {
-      const rate = parseFloat(document.getElementById('fx-rate').value) || 0.215;
+      const parsed = parseFloat(document.getElementById('fx-rate').value);
+      const rate = parsed > 0 ? parsed : 0.215;
+      document.getElementById('fx-rate').value = rate;
       appState.expenses = { ...appState.expenses, fxRate: rate };
+      updateFxRatePreviewText(rate);
       calcFromJPY();
       renderExpenses();
+      renderShopping();
       await saveSection('expenses', appState.expenses);
+      showToast(`匯率已更新為 ${rate} 並同步雲端`);
     }
 
     function setSplitModeUI(mode) {
@@ -2832,6 +3122,7 @@
       document.getElementById('total-twd').textContent = 'NT$ ' + totalTwd.toLocaleString();
       document.getElementById('total-jpy').textContent = '日幣合計 ¥' + totalJpy.toLocaleString();
       document.getElementById('rate-display').textContent = String(rate);
+      updateFxRatePreviewText(rate);
       document.getElementById('expense-count-badge').textContent = `${appState.expenses.items.length} 筆`;
 
       // 2. 置頂個人視角分帳摘要條
@@ -3324,10 +3615,12 @@
     // 待買項目內容懸浮視窗事件
     document.getElementById('shop-detail-photo-area').addEventListener('click', (e) => {
       if (e.target.closest('[data-pick-shop-photo]')) {
+        if (!editingShopMode) return;
         document.getElementById('input-shop-photo-upload').click();
         return;
       }
       if (e.target.closest('[data-remove-shop-photo]')) {
+        if (!editingShopMode) return;
         removeCurrentShopPhoto();
         return;
       }
@@ -3344,7 +3637,14 @@
       if (e.target.id === 'modal-photo-lightbox') closePhotoLightbox();
     });
 
+    document.getElementById('btn-shop-detail-enter-edit').addEventListener('click', () => {
+      editingShopMode = true;
+      renderShopDetailMode();
+    });
+    document.getElementById('btn-close-shop-detail-view').addEventListener('click', closeShoppingDetailModal);
+
     document.getElementById('btn-shop-detail-toggle').addEventListener('click', () => {
+      if (!editingShopMode) return;
       editingShopDone = !editingShopDone;
       updateShopDetailToggleUI();
     });
@@ -3364,7 +3664,10 @@
     document.getElementById('shop-detail-price').addEventListener('input', updateShopDetailPreviews);
     document.getElementById('shop-detail-url').addEventListener('input', updateShopDetailPreviews);
     document.getElementById('btn-close-shop-detail-x').addEventListener('click', closeShoppingDetailModal);
-    document.getElementById('btn-cancel-shop-detail').addEventListener('click', closeShoppingDetailModal);
+    document.getElementById('btn-cancel-shop-detail').addEventListener('click', () => {
+      editingShopMode = false;
+      renderShopDetailMode();
+    });
     document.getElementById('btn-save-shop-detail').addEventListener('click', saveShoppingDetail);
     document.getElementById('btn-delete-shop-detail').addEventListener('click', deleteShoppingFromDetail);
     document.getElementById('modal-shopping-detail').addEventListener('click', (e) => {
@@ -3463,7 +3766,6 @@
     });
 
     document.getElementById('fab-add-expense').addEventListener('click', () => openExpenseModal(null));
-    document.getElementById('btn-open-rate-calc').addEventListener('click', () => openExpenseModal(null));
     document.getElementById('btn-cancel-expense').addEventListener('click', closeExpenseModal);
     document.getElementById('btn-close-expense-x').addEventListener('click', closeExpenseModal);
     document.getElementById('modal-expense').addEventListener('click', (e) => {
@@ -3514,6 +3816,14 @@
     document.getElementById('btn-cancel-itinerary').addEventListener('click', closeAddItineraryModal);
     document.getElementById('btn-save-itinerary').addEventListener('click', saveNewItinerary);
     document.getElementById('btn-add-shop').addEventListener('click', addShoppingItem);
+    document.getElementById('btn-shop-new-photo').addEventListener('click', () => {
+      document.getElementById('input-shop-new-photo').click();
+    });
+    document.getElementById('input-shop-new-photo').addEventListener('change', handlePickNewShopPhoto);
+    document.getElementById('btn-clear-shop-new-photo').addEventListener('click', () => {
+      pendingNewShopPhotoDataUrl = '';
+      updateNewShopPhotoPreviewUI();
+    });
 
     // 待買分類組合框互動（可輸入、展開選擇、刪除分類）
     document.getElementById('shop-cat').addEventListener('focus', () => openShoppingCategoryDropdown(false));
@@ -3547,7 +3857,11 @@
         closeShoppingCategoryDropdown();
       }
     });
+    document.getElementById('fx-rate').addEventListener('input', (e) => {
+      updateFxRatePreviewText(parseFloat(e.target.value) || appState.expenses.fxRate || 0.215);
+    });
     document.getElementById('fx-rate').addEventListener('change', updateRate);
+    document.getElementById('btn-save-fx-rate').addEventListener('click', updateRate);
     document.getElementById('calc-jpy').addEventListener('input', calcFromJPY);
     document.getElementById('calc-twd').addEventListener('input', calcFromTWD);
     document.getElementById('btn-copy-veg').addEventListener('click', () => copyText(VEG_CARD_TEXT));
