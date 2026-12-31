@@ -204,16 +204,9 @@
               <i class="fa-solid fa-pen text-xs"></i>
             </button>
           </div>
-          <div id="itinerary-edit-banner" class="hidden mt-1.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold flex items-center justify-between gap-2 flex-wrap">
-            <span><i class="fa-solid fa-pen-to-square mr-1"></i>編輯模式：可修改、刪除或匯入行程</span>
-            <div class="flex items-center gap-2 shrink-0">
-              <label class="inline-flex items-center gap-1 bg-sky-600 hover:bg-sky-700 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] cursor-pointer transition">
-                <i class="fa-solid fa-file-import"></i>
-                <span>一鍵匯入行程</span>
-                <input id="input-import-itinerary-json" type="file" accept=".json" class="hidden" />
-              </label>
-              <button type="button" id="btn-exit-itinerary-edit" class="font-bold text-amber-900 underline px-1">完成</button>
-            </div>
+          <div id="itinerary-edit-banner" class="hidden mt-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold flex items-center justify-between gap-2">
+            <span><i class="fa-solid fa-pen-to-square mr-1"></i>編輯模式：可修改或刪除行程項目</span>
+            <button type="button" id="btn-exit-itinerary-edit" class="font-bold text-amber-900 underline">完成</button>
           </div>
         </div>
 
@@ -419,7 +412,7 @@
           </div>
         </div>
 
-        <!-- Firestore 資料備份與初始化匯入 -->
+        <!-- Firestore 資料備份與初始化匯入（所有匯入功能統一集中於此） -->
         <div class="card p-4 space-y-2.5">
           <h3 class="font-bold text-sky-900 text-sm"><i class="fa-solid fa-database mr-1"></i>雲端資料匯入與備份 (JSON)</h3>
           <div class="grid grid-cols-2 gap-2">
@@ -427,15 +420,25 @@
               <i class="fa-solid fa-download mr-1"></i>匯出雲端備份
             </button>
             <label class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-xs text-center cursor-pointer transition">
-              <i class="fa-solid fa-cloud-arrow-up mr-1"></i>匯入並同步雲端
+              <i class="fa-solid fa-cloud-arrow-up mr-1"></i>匯入完整備份
               <input id="input-import-json" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2.5 rounded-xl text-xs text-center cursor-pointer transition">
+              <i class="fa-solid fa-map-location-dot mr-1"></i>一鍵匯入行程
+              <input id="input-import-itinerary-json" type="file" accept=".json" class="hidden" />
+            </label>
+            <label class="bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2.5 rounded-xl text-xs text-center cursor-pointer transition">
+              <i class="fa-solid fa-ticket mr-1"></i>匯入優惠券包
+              <input id="input-import-coupons-json" type="file" accept=".json" class="hidden" />
             </label>
           </div>
           <button id="btn-edit-vouchers" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2 rounded-xl text-xs transition">
             <i class="fa-solid fa-pen-to-square mr-1"></i>進階：編輯憑證資料 (JSON)
           </button>
           <p class="text-[11px] text-slate-400 leading-relaxed">
-            初次部署時可點選「匯入並同步雲端」選擇本機 <code class="bg-slate-100 px-1 rounded">seed-data.local.json</code> 寫入 Firestore，之後雙人手機將自動即時同步並於離線時透過 IndexedDB 讀取。
+            「一鍵匯入行程」僅更新行程、「匯入優惠券包」僅合併新增商店分類與優惠券，皆不會覆蓋其他區塊資料；完整備份則可用於初次初始化或還原。
           </p>
         </div>
       </section>
@@ -745,12 +748,6 @@
           <input id="coupon-new-cat-name" type="text" placeholder="新增商店 / 待買分類（例：唐吉訶德）" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
           <button type="button" id="btn-coupon-add-cat" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2 rounded-xl text-sm shrink-0 transition">新增</button>
         </div>
-
-        <label class="w-full inline-flex items-center justify-center gap-2 bg-amber-50 hover:bg-amber-100 border border-dashed border-amber-300 text-amber-800 font-bold py-2 px-3 rounded-xl text-xs cursor-pointer transition">
-          <i class="fa-solid fa-file-import"></i>
-          <span>批次匯入優惠券包 (JSON)</span>
-          <input id="input-import-coupons-json" type="file" accept=".json" class="hidden" />
-        </label>
 
         <div id="coupons-category-list" class="space-y-2"></div>
       </div>
@@ -4710,6 +4707,75 @@
       reader.readAsText(file);
     }
 
+    function handleImportCouponsJson(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file || !db || !isAuthorized) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const rawCoupons = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.coupons) ? parsed.coupons : []);
+          const validCoupons = rawCoupons.filter(c => {
+            const cat = String(c?.category || '').trim();
+            const url = safeUrl(c?.url || '');
+            const img = String(c?.imageDataUrl || '');
+            return Boolean(cat && (url || img));
+          });
+
+          if (!validCoupons.length) {
+            alert('檔案中找不到有效的優惠券資料（需包含 category 與 url 或 imageDataUrl）');
+            return;
+          }
+
+          const catsPreview = Array.from(new Set(validCoupons.map(c => String(c.category).trim()))).join('、');
+          if (!confirm(`確認匯入 ${validCoupons.length} 筆優惠券？（僅合併新增商店分類與優惠券，不影響憑證／行程／待買項目／記帳）\n\n包含分類：${catsPreview}`)) {
+            return;
+          }
+
+          let nextCats = [...(appState.shoppingCategories || [])];
+          let catsChanged = false;
+          const nowBase = Date.now();
+          const tasks = [];
+
+          validCoupons.forEach((c, idx) => {
+            const cat = String(c.category).trim();
+            const url = safeUrl(c.url || '');
+            const img = String(c.imageDataUrl || '');
+            if (!nextCats.some(x => x.toLowerCase() === cat.toLowerCase())) {
+              nextCats.push(cat);
+              catsChanged = true;
+            }
+            const type = c.type === 'link' || (!img && url) ? 'link' : 'image';
+            const id = String(c.id || `cpn_imp_${nowBase}_${idx}`);
+            tasks.push(
+              setDoc(doc(db, 'trips', TRIP_ID, 'coupons', id), {
+                type,
+                category: cat,
+                title: String(c.title || `${cat} 優惠券`).trim(),
+                imageDataUrl: type === 'image' ? img : '',
+                url: type === 'link' ? url : '',
+                createdAt: String(c.createdAt || new Date(nowBase + idx).toISOString())
+              }, { merge: true })
+            );
+          });
+
+          if (catsChanged) {
+            appState.shoppingCategories = nextCats;
+            tasks.push(saveShoppingState());
+          }
+
+          await Promise.all(tasks);
+          showToast(`已匯入 ${validCoupons.length} 筆優惠券並同步至雲端`);
+        } catch (err) {
+          console.error('匯入優惠券失敗：', err);
+          alert('JSON 檔案格式錯誤，無法匯入優惠券');
+        }
+      };
+      reader.readAsText(file);
+    }
+
     function handleImportJsonFile(event) {
       const file = event.target.files?.[0];
       event.target.value = '';
@@ -5064,7 +5130,7 @@
       if (e.target.id === 'modal-coupons') closeCouponsManager();
     });
     document.getElementById('btn-coupon-add-cat').addEventListener('click', addCategoryFromCouponsManager);
-    document.getElementById('input-import-coupons-json').addEventListener('change', handleImportJsonFile);
+    document.getElementById('input-import-coupons-json').addEventListener('change', handleImportCouponsJson);
     document.getElementById('btn-coupons-back').addEventListener('click', () => {
       activeCouponCategory = null;
       renderCouponsUI();
