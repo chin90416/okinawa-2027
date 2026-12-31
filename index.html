@@ -61,6 +61,40 @@
     .currency-input-clean {
       -moz-appearance: textfield;
     }
+    /* 24 小時制滑動滾輪選擇器 */
+    .time-wheel-col {
+      height: 180px;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding-top: 72px;
+      padding-bottom: 72px;
+    }
+    .time-wheel-item {
+      height: 36px;
+      line-height: 36px;
+      scroll-snap-align: center;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 16px;
+      font-weight: 600;
+      color: #94a3b8;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.12s ease, transform 0.12s ease;
+    }
+    .time-wheel-item.active {
+      color: #0369a1;
+      font-size: 20px;
+      font-weight: 800;
+      transform: scale(1.06);
+    }
+    .time-wheel-fade-top {
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.55) 60%, rgba(255, 255, 255, 0) 100%);
+    }
+    .time-wheel-fade-bottom {
+      background: linear-gradient(to top, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.55) 60%, rgba(255, 255, 255, 0) 100%);
+    }
   </style>
 </head>
 <body>
@@ -156,19 +190,27 @@
       </section>
 
       <!-- TAB 2: 每日行程與停車 -->
-      <section id="tab-itinerary" class="tab-content hidden space-y-4">
-        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-          <button data-day="1" id="day-btn-1" class="day-pill shrink-0 px-4 py-2 rounded-full text-sm font-bold bg-sky-600 text-white shadow-sm">Day 1</button>
-          <button data-day="2" id="day-btn-2" class="day-pill shrink-0 px-4 py-2 rounded-full text-sm font-bold bg-white text-slate-600 border border-slate-200">Day 2</button>
-          <button data-day="3" id="day-btn-3" class="day-pill shrink-0 px-4 py-2 rounded-full text-sm font-bold bg-white text-slate-600 border border-slate-200">Day 3</button>
-          <button data-day="4" id="day-btn-4" class="day-pill shrink-0 px-4 py-2 rounded-full text-sm font-bold bg-white text-slate-600 border border-slate-200">Day 4</button>
+      <section id="tab-itinerary" class="tab-content hidden space-y-4 pb-24">
+        <!-- 置頂天數切換列 + 右側鉛筆編輯模式按鈕 -->
+        <div class="sticky top-[80px] z-20 -mx-4 px-4 pt-2 pb-2 bg-[#f0f9ff]/95 backdrop-blur-md">
+          <div class="flex items-center gap-2 py-0.5">
+            <div class="flex-1 min-w-0 flex gap-2 overflow-x-auto no-scrollbar">
+              <button data-day="1" id="day-btn-1" class="day-pill shrink-0 px-4 py-2 rounded-full text-sm font-bold bg-sky-600 text-white shadow-sm transition">Day 1</button>
+              <button data-day="2" id="day-btn-2" class="day-pill shrink-0 px-4 py-2 rounded-full text-sm font-bold bg-white text-slate-600 border border-slate-200 transition">Day 2</button>
+              <button data-day="3" id="day-btn-3" class="day-pill shrink-0 px-4 py-2 rounded-full text-sm font-bold bg-white text-slate-600 border border-slate-200 transition">Day 3</button>
+              <button data-day="4" id="day-btn-4" class="day-pill shrink-0 px-4 py-2 rounded-full text-sm font-bold bg-white text-slate-600 border border-slate-200 transition">Day 4</button>
+            </div>
+            <button type="button" id="btn-toggle-itinerary-edit" aria-label="切換行程編輯模式" title="編輯或刪除行程" class="w-9 h-9 rounded-full bg-white hover:bg-sky-50 text-slate-600 hover:text-sky-700 border border-slate-200 shadow-sm flex items-center justify-center shrink-0 transition">
+              <i class="fa-solid fa-pen text-xs"></i>
+            </button>
+          </div>
+          <div id="itinerary-edit-banner" class="hidden mt-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold flex items-center justify-between gap-2">
+            <span><i class="fa-solid fa-pen-to-square mr-1"></i>編輯模式：可修改或刪除行程項目</span>
+            <button type="button" id="btn-exit-itinerary-edit" class="font-bold text-amber-900 underline">完成</button>
+          </div>
         </div>
 
         <div id="itinerary-list" class="space-y-3"></div>
-
-        <button id="btn-open-itinerary-modal" class="w-full py-3 border-2 border-dashed border-sky-300 text-sky-700 bg-sky-50 hover:bg-sky-100 rounded-2xl font-bold text-sm transition">
-          <i class="fa-solid fa-plus mr-1"></i>新增此日行程
-        </button>
       </section>
 
       <!-- TAB 3: 待買清單 -->
@@ -392,6 +434,11 @@
       </section>
 
     </main>
+
+    <!-- 行程頁懸浮新增按鈕（僅在行程頁顯示，列表底部已預留 pb-24 不會遮擋內容） -->
+    <button type="button" id="btn-open-itinerary-modal" aria-label="新增此日行程" title="新增此日行程" class="hidden fixed bottom-20 right-5 z-40 w-14 h-14 rounded-full bg-sky-600 hover:bg-sky-700 active:scale-95 text-white shadow-xl flex items-center justify-center text-2xl transition ring-4 ring-sky-100">
+      <i class="fa-solid fa-plus"></i>
+    </button>
 
     <!-- Bottom Navigation -->
     <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-2 py-2 flex justify-around items-center z-40 shadow-lg">
@@ -730,31 +777,41 @@
     </div>
   </div>
 
-  <!-- 全幅優惠券大圖檢視器（給店員掃條碼用） -->
+  <!-- 全幅優惠券／景點票證大圖檢視器（支援左右滑動、多張切換，給店員掃條碼用） -->
   <div id="modal-coupon-viewer" class="fixed inset-0 bg-slate-950/95 z-[70] hidden flex-col p-4">
-    <div class="max-w-xl w-full mx-auto flex items-center justify-between gap-2 text-white pb-3 shrink-0">
+    <div class="max-w-xl w-full mx-auto flex items-center justify-between gap-2 text-white pb-2.5 shrink-0">
       <div class="min-w-0">
         <div id="viewer-coupon-cat" class="text-xs text-amber-300 font-bold truncate"></div>
         <div id="viewer-coupon-title" class="text-sm font-bold text-white truncate"></div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <span id="viewer-coupon-index" class="text-xs font-mono text-slate-300 bg-white/10 px-2 py-1 rounded-lg">1 / 1</span>
+        <span id="viewer-coupon-index" class="text-xs font-mono font-bold text-amber-300 bg-white/15 px-2.5 py-1 rounded-lg">1 / 1</span>
         <button type="button" id="btn-close-coupon-viewer" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center" aria-label="關閉檢視器">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
     </div>
 
-    <div class="flex-1 min-h-0 max-w-xl w-full mx-auto flex items-center justify-center overflow-auto bg-white rounded-2xl p-2 shadow-2xl">
-      <img id="viewer-coupon-img" src="" alt="商店優惠券" class="max-w-full max-h-full object-contain rounded-lg select-none" />
+    <!-- 多張票券快速切換膠囊列（例如：1 · 大人1 / 2 · 大人2 / 3 · 兒童 / 4 · 幼兒） -->
+    <div id="viewer-pills" class="hidden max-w-xl w-full mx-auto flex gap-1.5 overflow-x-auto no-scrollbar pb-2.5 shrink-0"></div>
+
+    <!-- 大圖檢視區（支援左右滑動手勢 + 左右箭頭按鈕） -->
+    <div id="viewer-stage" class="relative flex-1 min-h-0 max-w-xl w-full mx-auto flex items-center justify-center overflow-auto bg-white rounded-2xl p-2 shadow-2xl touch-pan-y">
+      <img id="viewer-coupon-img" src="" alt="票券圖片" class="max-w-full max-h-full object-contain rounded-lg select-none" />
+      <button type="button" id="btn-viewer-side-prev" aria-label="上一張" class="hidden absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-900/55 hover:bg-slate-900/80 text-white flex items-center justify-center shadow-lg transition">
+        <i class="fa-solid fa-chevron-left text-sm"></i>
+      </button>
+      <button type="button" id="btn-viewer-side-next" aria-label="下一張" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-900/55 hover:bg-slate-900/80 text-white flex items-center justify-center shadow-lg transition">
+        <i class="fa-solid fa-chevron-right text-sm"></i>
+      </button>
     </div>
 
     <div class="max-w-xl w-full mx-auto pt-3 space-y-2.5 shrink-0">
       <div id="viewer-nav-row" class="hidden flex items-center justify-between gap-2">
-        <button type="button" id="btn-viewer-prev" class="flex-1 bg-white/15 hover:bg-white/25 text-white font-bold py-2 rounded-xl text-xs transition">
+        <button type="button" id="btn-viewer-prev" class="flex-1 bg-white/15 hover:bg-white/25 text-white font-bold py-2.5 rounded-xl text-xs transition">
           <i class="fa-solid fa-chevron-left mr-1"></i>上一張
         </button>
-        <button type="button" id="btn-viewer-next" class="flex-1 bg-white/15 hover:bg-white/25 text-white font-bold py-2 rounded-xl text-xs transition">
+        <button type="button" id="btn-viewer-next" class="flex-1 bg-white/15 hover:bg-white/25 text-white font-bold py-2.5 rounded-xl text-xs transition">
           下一張<i class="fa-solid fa-chevron-right ml-1"></i>
         </button>
       </div>
@@ -763,7 +820,7 @@
         <button type="button" id="btn-viewer-manage" class="text-xs text-amber-300 hover:text-amber-200 font-semibold py-1">
           <i class="fa-solid fa-gear mr-1"></i>管理此商店優惠券
         </button>
-        <span class="text-[11px] text-slate-400">可將螢幕調亮方便店員掃描條碼</span>
+        <span id="viewer-hint-text" class="text-[11px] text-slate-400">左右滑動可切換下一張，可調亮螢幕方便掃碼</span>
       </div>
     </div>
   </div>
@@ -781,17 +838,122 @@
     </div>
   </div>
 
-  <!-- Add Itinerary Modal -->
-  <div id="modal-itinerary" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-md p-5 space-y-3">
-      <h3 class="font-bold text-lg text-slate-800">新增行程 (Day <span id="modal-day-num">1</span>)</h3>
-      <input id="it-time" type="text" placeholder="時間 (例：16:00)" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-sm" />
-      <input id="it-title" type="text" placeholder="景點/餐廳名稱" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-sm" />
-      <input id="it-note" type="text" placeholder="備註與停車建議" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-sm" />
-      <input id="it-map" type="url" placeholder="Google Maps 連結 (選填)" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-sm" />
-      <div class="flex gap-2 pt-2">
-        <button id="btn-cancel-itinerary" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-sm">取消</button>
-        <button id="btn-save-itinerary" class="flex-1 bg-sky-600 text-white font-bold py-2.5 rounded-xl text-sm">儲存</button>
+  <!-- 行程詳細資訊懸浮視窗（點行程卡片開啟，點右上角鉛筆進入編輯） -->
+  <div id="modal-itinerary-detail" class="fixed inset-0 bg-slate-900/55 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-md p-5 space-y-3.5 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="it-detail-day-badge" class="text-xs font-bold bg-sky-100 text-sky-800 px-2.5 py-1 rounded-full shrink-0">Day 1</span>
+          <span id="it-detail-time-badge" class="text-xs font-mono font-bold text-slate-600 truncate"></span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btn-it-detail-edit" class="w-8 h-8 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-700 flex items-center justify-center transition" title="編輯此行程" aria-label="編輯此行程">
+            <i class="fa-solid fa-pen text-xs"></i>
+          </button>
+          <button type="button" id="btn-close-it-detail-x" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center" aria-label="關閉">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="it-detail-body" class="space-y-3"></div>
+
+      <div class="pt-1">
+        <button type="button" id="btn-close-it-detail" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Itinerary Modal -->
+  <div id="modal-itinerary" class="fixed inset-0 bg-slate-900/55 z-[55] hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-md p-5 space-y-3.5 max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="modal-itinerary-title" class="font-bold text-base text-slate-800">新增行程 (Day <span id="modal-day-num">1</span>)</h3>
+        <button type="button" id="btn-close-itinerary-x" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center" aria-label="關閉">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- 1. 景點名稱（最上面） -->
+      <div>
+        <label for="it-title" class="text-xs font-semibold text-slate-600 block mb-1">景點 / 餐廳名稱</label>
+        <input id="it-title" type="text" placeholder="例：沖繩美麗海水族館" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+      </div>
+
+      <!-- 2. 完整備註與停車建議 -->
+      <div>
+        <label for="it-note" class="text-xs font-semibold text-slate-600 block mb-1">完整備註與停車建議</label>
+        <textarea id="it-note" rows="3" placeholder="例：推薦看 13:00 海豚秀，停 P7 立體停車場..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+      </div>
+
+      <!-- 3. 行程時間（24 小時制滑動滾輪，位於 Map 連結上方） -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-700"><i class="fa-regular fa-clock text-sky-500 mr-1"></i>行程時間（24小時制）</span>
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer select-none">
+            <input id="it-use-end-time" type="checkbox" checked class="accent-sky-600 rounded" />
+            <span>設定結束時間</span>
+          </label>
+        </div>
+
+        <!-- 開始 / 結束切換按鈕 -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-it-pick-start" class="rounded-xl px-3 py-2 border-2 text-left transition bg-white border-sky-500 shadow-sm">
+            <div class="text-[10px] font-bold text-sky-600">開始時間</div>
+            <div id="it-start-display" class="text-lg font-mono font-extrabold text-slate-900 leading-tight mt-0.5">09:00</div>
+          </button>
+          <button type="button" id="btn-it-pick-end" class="rounded-xl px-3 py-2 border-2 text-left transition bg-white border-slate-200">
+            <div class="text-[10px] font-bold text-slate-400">結束時間</div>
+            <div id="it-end-display" class="text-lg font-mono font-extrabold text-slate-700 leading-tight mt-0.5">10:00</div>
+          </button>
+        </div>
+
+        <!-- 雙欄滾輪標題（獨立置於滾輪外上方，不與數字重疊） -->
+        <div class="grid grid-cols-[1fr_auto_1fr] px-4 text-center text-[10px] font-bold text-slate-400">
+          <span>時 (00-23)</span>
+          <span class="px-2"></span>
+          <span>分 (00-59)</span>
+        </div>
+
+        <!-- 雙欄滾輪（時 00-23 : 分 00-59） -->
+        <div class="relative bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div class="pointer-events-none absolute left-2 right-2 top-[72px] h-[36px] rounded-lg bg-sky-50 border border-sky-200/80 z-0"></div>
+          <div class="time-wheel-fade-top pointer-events-none absolute top-0 left-0 right-0 h-14 z-20"></div>
+          <div class="time-wheel-fade-bottom pointer-events-none absolute bottom-0 left-0 right-0 h-14 z-20"></div>
+
+          <div class="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center px-4">
+            <div id="it-wheel-hour" class="time-wheel-col no-scrollbar"></div>
+            <div class="text-xl font-mono font-extrabold text-sky-600 px-2 select-none">:</div>
+            <div id="it-wheel-minute" class="time-wheel-col no-scrollbar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Google Maps 連結 -->
+      <div>
+        <label for="it-map" class="text-xs font-semibold text-slate-600 block mb-1">Google Maps 連結（選填）</label>
+        <input id="it-map" type="url" placeholder="https://maps.google.com/..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+      </div>
+
+      <!-- 5. 景點票證圖片上傳 -->
+      <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-amber-900"><i class="fa-solid fa-ticket text-amber-500 mr-1"></i>景點票證 / QR Code</span>
+          <button type="button" id="btn-it-upload-ticket" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 shrink-0">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span id="it-ticket-upload-btn-text">上傳票證</span>
+          </button>
+          <input id="input-it-ticket-upload" type="file" accept="image/*" multiple class="hidden" />
+        </div>
+        <div id="it-ticket-preview-list" class="space-y-1.5"></div>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="btn-delete-itinerary-modal" class="hidden px-3.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold py-2.5 rounded-xl text-sm transition" aria-label="刪除此行程" title="刪除此行程">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+        <button type="button" id="btn-cancel-itinerary" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">取消</button>
+        <button type="button" id="btn-save-itinerary" class="flex-[1.5] bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-sm transition">儲存</button>
       </div>
     </div>
   </div>
@@ -830,8 +992,11 @@
       collection,
       doc,
       deleteDoc,
+      getDocs,
       onSnapshot,
-      setDoc
+      query,
+      setDoc,
+      where
     } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
     import { firebaseConfig, isFirebaseConfigured, TRIP_ID } from './firebase-config.js';
 
@@ -856,12 +1021,30 @@
         shoppingCategories: [...DEFAULT_SHOPPING_CATEGORIES],
         shopPhotos: {},
         coupons: [],
+        itineraryTickets: [],
+        membersCollection: [],
         expenses: { fxRate: 0.215, members: [], items: [] }
       };
     }
 
     let appState = createEmptyState();
     let currentDay = 1;
+    let itineraryEditMode = false;
+    let editingItineraryIdx = null;
+    let viewingItineraryIdx = null;
+    let editingItineraryItemId = '';
+    let pendingItTicketsToAdd = [];
+    let pendingItTicketIdsToDelete = [];
+    let pendingItTicketTitleEdits = {};
+    let viewerTouchStartX = 0;
+    let viewerTouchStartY = 0;
+    let itActiveWheelTarget = 'start'; // 'start' | 'end'
+    let itStartHour = 9;
+    let itStartMinute = 0;
+    let itEndHour = 10;
+    let itEndMinute = 0;
+    let itWheelInitialized = false;
+    let itWheelProgrammaticSync = false;
     let currentTab = 'overview';
     let currentUser = null;
     let editingExpenseIdx = null;
@@ -870,7 +1053,10 @@
     let editingShopMode = false;
     let pendingNewShopPhotoDataUrl = '';
     let activeCouponCategory = null;
+    let viewerMode = 'coupon'; // 'coupon' | 'ticket'
     let viewerCouponCategory = null;
+    let viewerTicketItemId = null;
+    let viewerTicketLabel = '';
     let viewerCouponIndex = 0;
     let currentSplitMode = 'equal';
     let memberAutoRegistered = false;
@@ -918,6 +1104,13 @@
     }
 
     // --- 畫面切換 ---
+    function updateItineraryFabVisibility() {
+      const fab = document.getElementById('btn-open-itinerary-modal');
+      if (!fab) return;
+      const appVisible = !document.getElementById('view-app').classList.contains('hidden');
+      fab.classList.toggle('hidden', !(appVisible && currentTab === 'itinerary'));
+    }
+
     function setView(viewName) {
       const views = ['loading', 'login', 'unauthorized', 'app'];
       views.forEach(v => {
@@ -926,6 +1119,7 @@
         else el.classList.add('hidden');
       });
       document.body.classList.toggle('app-active', viewName === 'app');
+      updateItineraryFabVisibility();
     }
 
     function updateSyncIndicators() {
@@ -958,14 +1152,16 @@
         db = initializeFirestore(firebaseApp, {
           localCache: persistentLocalCache({
             tabManager: persistentMultipleTabManager()
-          })
+          }),
+          experimentalAutoDetectLongPolling: true
         });
         persistenceMode = '已啟用（IndexedDB 多分頁）';
       } catch (err) {
         console.warn('多分頁 IndexedDB 初始化失敗，改嘗試單分頁快取：', err);
         try {
           db = initializeFirestore(firebaseApp, {
-            localCache: persistentLocalCache()
+            localCache: persistentLocalCache(),
+            experimentalAutoDetectLongPolling: true
           });
           persistenceMode = '已啟用（IndexedDB 單分頁）';
         } catch (err2) {
@@ -992,9 +1188,19 @@
       editingExpenseIdx = null;
       editingShopIdx = null;
       editingShopMode = false;
+      itineraryEditMode = false;
+      editingItineraryIdx = null;
+      viewingItineraryIdx = null;
+      editingItineraryItemId = '';
+      pendingItTicketsToAdd = [];
+      pendingItTicketIdsToDelete = [];
+      pendingItTicketTitleEdits = {};
       pendingNewShopPhotoDataUrl = '';
       activeCouponCategory = null;
+      viewerMode = 'coupon';
       viewerCouponCategory = null;
+      viewerTicketItemId = null;
+      viewerTicketLabel = '';
       viewerCouponIndex = 0;
       appState = createEmptyState();
       document.getElementById('vouchers-container').innerHTML = '';
@@ -1006,6 +1212,10 @@
       document.getElementById('coupons-category-list').innerHTML = '';
       document.getElementById('coupons-item-list').innerHTML = '';
       document.getElementById('header-subtitle').textContent = '';
+      for (let d = 1; d <= 4; d++) {
+        const b = document.getElementById('day-btn-' + d);
+        if (b) b.textContent = 'Day ' + d;
+      }
     }
 
     // --- 登入後啟動 Firestore 訂閱與權限驗證 ---
@@ -1162,18 +1372,82 @@
         onError
       );
 
+      const unsubItineraryTickets = onSnapshot(
+        collection(db, 'trips', TRIP_ID, 'itineraryTickets'),
+        { includeMetadataChanges: true },
+        (snap) => {
+          lastFromCache = snap.metadata.fromCache;
+          const list = [];
+          snap.forEach(docSnap => {
+            const d = docSnap.data() || {};
+            list.push({
+              id: docSnap.id,
+              itemId: String(d.itemId || '').trim(),
+              title: String(d.title || '').trim(),
+              imageDataUrl: String(d.imageDataUrl || ''),
+              createdAt: String(d.createdAt || '')
+            });
+          });
+          list.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+          appState.itineraryTickets = list;
+          renderItinerary();
+          if (viewingItineraryIdx !== null && !document.getElementById('modal-itinerary-detail').classList.contains('hidden')) {
+            renderItineraryDetailModal();
+          }
+          if (viewerMode === 'ticket' && viewerTicketItemId && !document.getElementById('modal-coupon-viewer').classList.contains('hidden')) {
+            renderCouponViewer();
+          }
+          updateSyncIndicators();
+        },
+        onError
+      );
+
+      const unsubMembers = onSnapshot(
+        collection(db, 'trips', TRIP_ID, 'members'),
+        { includeMetadataChanges: true },
+        (snap) => {
+          lastFromCache = snap.metadata.fromCache;
+          const list = [];
+          snap.forEach(docSnap => {
+            const d = docSnap.data() || {};
+            const id = normalizeMemberId(d.id || d.email || docSnap.id);
+            if (!id) return;
+            list.push({
+              id,
+              email: String(d.email || (id.includes('@') ? id : '')).trim(),
+              name: String(d.name || (id.includes('@') ? id.split('@')[0] : id)).trim()
+            });
+          });
+          list.sort((a, b) => a.id.localeCompare(b.id));
+          appState.membersCollection = list;
+          if (!snap.metadata.fromCache) {
+            ensureCurrentUserInMembers();
+          }
+          renderExpenses();
+          if (!document.getElementById('modal-members').classList.contains('hidden')) {
+            renderMembersEditor();
+          }
+          updateSyncIndicators();
+        },
+        onError
+      );
+
       const unsubExpenses = onSnapshot(
         sectionRef('expenses'),
         { includeMetadataChanges: true },
         (snap) => {
           lastFromCache = snap.metadata.fromCache;
           const data = snap.exists() ? snap.data() : {};
+          const legacyMembers = Array.isArray(data.members) ? data.members : [];
           appState.expenses = {
             fxRate: typeof data.fxRate === 'number' && data.fxRate > 0 ? data.fxRate : 0.215,
-            members: Array.isArray(data.members) ? data.members : [],
+            members: legacyMembers,
             items: Array.isArray(data.items) ? data.items : []
           };
-          ensureCurrentUserInMembers();
+          // 僅在取得雲端最新資料時，將舊版 expenses.members 安全遷移至獨立 members 子集合（互不覆蓋）
+          if (!snap.metadata.fromCache) {
+            migrateLegacyMembersToCollection(legacyMembers);
+          }
           const fxInput = document.getElementById('fx-rate');
           if (document.activeElement !== fxInput) {
             fxInput.value = appState.expenses.fxRate;
@@ -1186,7 +1460,7 @@
         onError
       );
 
-      unsubscribers.push(unsubItinerary, unsubShopping, unsubCoupons, unsubShopPhotos, unsubExpenses);
+      unsubscribers.push(unsubItinerary, unsubShopping, unsubCoupons, unsubShopPhotos, unsubItineraryTickets, unsubMembers, unsubExpenses);
     }
 
     async function saveSection(sectionName, payload) {
@@ -1411,41 +1685,142 @@
       }
 
       container.innerHTML = parts.join('');
+      updateItineraryDayPills();
+    }
+
+    // --- 依雲端憑證出發日與設備當下日期自動計算旅程天數 ---
+    function getTripStartDateFromCloud() {
+      const v = appState.vouchers;
+      if (!v) return null;
+
+      // 1. 若憑證有明確設定 tripStartDate (YYYY-MM-DD)
+      const explicit = String(v.tripStartDate || '').trim();
+      let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(explicit);
+      if (m) {
+        return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      }
+
+      // 2. 從去程航班日期文字動態解析（例如 "去程｜YYYY年M月D日"），不寫死於公開程式碼
+      const outboundLabel = String(v.flights?.outbound?.label || '');
+      m = /(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/.exec(outboundLabel);
+      if (m) {
+        return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      }
+      return null;
+    }
+
+    function getTodayTripDay() {
+      const start = getTripStartDateFromCloud();
+      if (!start) return null;
+      const now = new Date();
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startMidnight = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+      const diffDays = Math.round((todayMidnight - startMidnight) / 86400000);
+      if (diffDays >= 0 && diffDays <= 3) {
+        return diffDays + 1;
+      }
+      return null;
+    }
+
+    function updateItineraryDayPills() {
+      const start = getTripStartDateFromCloud();
+      const todayDay = getTodayTripDay();
+      for (let d = 1; d <= 4; d++) {
+        const btn = document.getElementById('day-btn-' + d);
+        if (!btn) continue;
+        let label = `Day ${d}`;
+        if (start) {
+          const dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + (d - 1));
+          label = `Day ${d}｜${dt.getMonth() + 1}/${dt.getDate()}`;
+        }
+        if (todayDay === d) {
+          btn.innerHTML = `${escapeHtml(label)} <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-900 font-extrabold">今天</span>`;
+        } else {
+          btn.textContent = label;
+        }
+      }
     }
 
     // --- 渲染：每日行程 ---
-    function selectDay(day) {
+    function selectDay(day, scrollPill = false) {
       currentDay = day;
       document.querySelectorAll('.day-pill').forEach(p => {
-        p.className = 'day-pill shrink-0 px-4 py-2 rounded-full text-sm font-bold bg-white text-slate-600 border border-slate-200';
+        p.className = 'day-pill shrink-0 px-4 py-2 rounded-full text-sm font-bold bg-white text-slate-600 border border-slate-200 transition';
       });
       const activeBtn = document.getElementById('day-btn-' + day);
       if (activeBtn) {
-        activeBtn.className = 'day-pill shrink-0 px-4 py-2 rounded-full text-sm font-bold bg-sky-600 text-white shadow-sm';
+        activeBtn.className = 'day-pill shrink-0 px-4 py-2 rounded-full text-sm font-bold bg-sky-600 text-white shadow-sm transition';
+        if (scrollPill) {
+          activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
       }
       renderItinerary();
+    }
+
+    function setItineraryEditMode(enabled) {
+      itineraryEditMode = Boolean(enabled);
+      const btn = document.getElementById('btn-toggle-itinerary-edit');
+      const banner = document.getElementById('itinerary-edit-banner');
+      if (btn) {
+        if (itineraryEditMode) {
+          btn.className = 'px-3 h-9 rounded-full bg-sky-600 hover:bg-sky-700 text-white shadow-sm flex items-center justify-center gap-1 shrink-0 text-xs font-bold transition';
+          btn.innerHTML = '<i class="fa-solid fa-check text-[11px]"></i><span>完成</span>';
+        } else {
+          btn.className = 'w-9 h-9 rounded-full bg-white hover:bg-sky-50 text-slate-600 hover:text-sky-700 border border-slate-200 shadow-sm flex items-center justify-center shrink-0 transition';
+          btn.innerHTML = '<i class="fa-solid fa-pen text-xs"></i>';
+        }
+      }
+      if (banner) {
+        banner.classList.toggle('hidden', !itineraryEditMode);
+      }
+      renderItinerary();
+    }
+
+    function getTicketsForItineraryItem(item) {
+      const itemId = String(item?.id || '').trim();
+      if (!itemId) return [];
+      return (appState.itineraryTickets || []).filter(t => t.itemId === itemId);
     }
 
     function renderItinerary() {
       const container = document.getElementById('itinerary-list');
       const items = appState.itinerary[String(currentDay)] || [];
       if (!items.length) {
-        container.innerHTML = '<div class="text-center text-slate-400 text-sm py-8 card">此日尚無行程，可點下方按鈕新增或至「素食/同步」匯入初始資料</div>';
+        container.innerHTML = '<div class="text-center text-slate-400 text-sm py-8 card">此日尚無行程，可點右下角「+」新增或至「素食/同步」匯入初始資料</div>';
         return;
       }
       container.innerHTML = items.map((item, idx) => {
         const link = safeUrl(item.mapUrl);
+        const parsedTime = parseItineraryTimeRange(item);
+        const tickets = getTicketsForItineraryItem(item);
+        const timeBadgeHtml = parsedTime.end
+          ? `<div class="bg-sky-100 text-sky-800 text-xs font-mono font-bold px-2 py-1 rounded-lg shrink-0 text-center leading-tight">
+               <div>${escapeHtml(parsedTime.start)}</div>
+               <div class="text-[10px] text-sky-600 font-semibold">~${escapeHtml(parsedTime.end)}</div>
+             </div>`
+          : `<span class="bg-sky-100 text-sky-800 text-xs font-mono font-bold px-2 py-1 rounded-lg shrink-0">${escapeHtml(item.time)}</span>`;
+
         return `
-          <div class="card p-4 relative">
-            <button data-delete-itinerary="${idx}" class="absolute top-3 right-3 text-slate-300 hover:text-rose-500 text-sm p-1" aria-label="刪除行程">
-              <i class="fa-solid fa-trash"></i>
-            </button>
+          <div data-open-itinerary="${idx}" class="card p-4 relative cursor-pointer hover:border-sky-300 transition ${itineraryEditMode ? 'border-amber-200 bg-amber-50/20' : ''}">
+            ${itineraryEditMode ? `
+              <div class="absolute top-3 right-3 flex items-center gap-1 z-10">
+                <button type="button" data-edit-itinerary="${idx}" class="w-7 h-7 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-600 flex items-center justify-center text-xs transition" aria-label="編輯行程">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button type="button" data-delete-itinerary="${idx}" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-500 flex items-center justify-center text-xs transition" aria-label="刪除行程">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            ` : ''}
             <div class="flex items-start gap-3">
-              <span class="bg-sky-100 text-sky-800 text-xs font-mono font-bold px-2 py-1 rounded-lg shrink-0">${escapeHtml(item.time)}</span>
-              <div class="flex-1 pr-5">
-                <h3 class="font-bold text-slate-800 text-sm">${escapeHtml(item.title)}</h3>
-                <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(item.note || '')}</p>
-                ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-lg"><i class="fa-solid fa-diamond-turn-right"></i>一鍵導航</a>` : ''}
+              ${timeBadgeHtml}
+              <div class="flex-1 min-w-0 ${itineraryEditMode ? 'pr-16' : ''}">
+                <h3 class="font-bold text-slate-800 text-sm break-words">${escapeHtml(item.title)}</h3>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed line-clamp-2">${escapeHtml(item.note || '')}</p>
+                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                  ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" data-stop-card="1" class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg transition"><i class="fa-solid fa-diamond-turn-right"></i>一鍵導航</a>` : ''}
+                  ${tickets.length ? `<button type="button" data-quick-open-ticket="${idx}" class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-100 hover:bg-amber-200 px-2.5 py-1 rounded-lg transition"><i class="fa-solid fa-ticket text-[11px]"></i>票證 (${tickets.length})</button>` : ''}
+                </div>
               </div>
             </div>
           </div>
@@ -1453,52 +1828,529 @@
       }).join('');
     }
 
-    function openAddItineraryModal() {
-      document.getElementById('modal-day-num').textContent = String(currentDay);
-      const modal = document.getElementById('modal-itinerary');
+    // --- 行程詳細資訊懸浮視窗 ---
+    function openItineraryDetailModal(idx) {
+      const items = appState.itinerary[String(currentDay)] || [];
+      if (!items[idx]) return;
+      viewingItineraryIdx = idx;
+      renderItineraryDetailModal();
+      const modal = document.getElementById('modal-itinerary-detail');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
+    function closeItineraryDetailModal() {
+      viewingItineraryIdx = null;
+      const modal = document.getElementById('modal-itinerary-detail');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderItineraryDetailModal() {
+      const items = appState.itinerary[String(currentDay)] || [];
+      const item = viewingItineraryIdx !== null ? items[viewingItineraryIdx] : null;
+      if (!item) {
+        closeItineraryDetailModal();
+        return;
+      }
+
+      const range = parseItineraryTimeRange(item);
+      const timeText = range.end ? `${range.start} ～ ${range.end}` : range.start;
+      const link = safeUrl(item.mapUrl);
+      const tickets = getTicketsForItineraryItem(item);
+      const noteText = String(item.note || '').trim();
+
+      document.getElementById('it-detail-day-badge').textContent = `Day ${currentDay}`;
+      document.getElementById('it-detail-time-badge').textContent = timeText;
+
+      const bodyEl = document.getElementById('it-detail-body');
+      bodyEl.innerHTML = `
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-3">
+          <div class="text-base font-extrabold text-slate-900 break-words leading-snug">${escapeHtml(item.title)}</div>
+
+          ${tickets.length ? `
+            <button type="button" id="btn-it-detail-open-tickets" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-[0.99] text-white font-bold py-2.5 px-3.5 rounded-xl text-xs shadow-sm flex items-center justify-between gap-2 transition">
+              <span class="flex items-center gap-2">
+                <i class="fa-solid fa-ticket text-sm"></i>
+                <span>開啟景點票證 / QR Code</span>
+              </span>
+              <span class="bg-white/25 text-white px-2 py-0.5 rounded-full text-[11px] font-mono">${tickets.length} 張</span>
+            </button>
+          ` : ''}
+
+          <div class="bg-white border border-slate-200/80 rounded-xl p-3">
+            <div class="text-[11px] text-slate-400 font-semibold mb-1">完整備註與停車建議</div>
+            <div class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap break-words">${noteText ? escapeHtml(noteText) : '<span class="text-slate-400">無備註</span>'}</div>
+          </div>
+
+          ${link ? `
+            <a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs shadow-sm transition">
+              <i class="fa-solid fa-diamond-turn-right"></i>開啟 Google Maps 導航
+            </a>
+          ` : ''}
+        </div>
+      `;
+
+      const openTicketsBtn = document.getElementById('btn-it-detail-open-tickets');
+      if (openTicketsBtn && item.id) {
+        openTicketsBtn.addEventListener('click', () => {
+          openTicketViewer(String(item.id), item.title, 0);
+        });
+      }
+    }
+
+    function renderItineraryTicketPreviewsInModal() {
+      const listEl = document.getElementById('it-ticket-preview-list');
+      if (!listEl) return;
+
+      const existing = editingItineraryItemId
+        ? (appState.itineraryTickets || []).filter(
+            t => t.itemId === editingItineraryItemId && !pendingItTicketIdsToDelete.includes(t.id)
+          )
+        : [];
+      const combined = [
+        ...existing.map(t => ({ ...t, isPending: false })),
+        ...pendingItTicketsToAdd.map(t => ({ ...t, isPending: true }))
+      ];
+
+      if (!combined.length) {
+        listEl.innerHTML = '<div class="text-[11px] text-amber-800/70">尚未上傳票證（可上傳門票 QR Code 或預約憑證截圖，離線也能開啟）</div>';
+        return;
+      }
+
+      listEl.innerHTML = combined.map((t, idx) => {
+        const displayTitle = pendingItTicketTitleEdits[t.id] !== undefined ? pendingItTicketTitleEdits[t.id] : t.title;
+        return `
+          <div class="flex items-center justify-between gap-2 bg-white border border-amber-200/80 rounded-xl p-2">
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+              <div class="relative shrink-0">
+                <img src="${t.imageDataUrl}" alt="${escapeHtml(displayTitle)}" class="w-10 h-10 rounded-lg object-cover border border-slate-200 bg-white" />
+                <span class="absolute -top-1 -left-1 w-4 h-4 rounded-full bg-amber-500 text-white text-[9px] font-mono font-bold flex items-center justify-center">${idx + 1}</span>
+              </div>
+              <div class="flex-1 min-w-0 space-y-0.5">
+                <input type="text" data-it-ticket-title-id="${escapeHtml(t.id)}" data-it-ticket-pending="${t.isPending ? '1' : '0'}" value="${escapeHtml(displayTitle)}" placeholder="例：大人票 1、兒童票" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-amber-500" />
+                <div class="text-[10px] px-0.5 ${t.isPending ? 'text-emerald-600 font-semibold' : 'text-slate-400'}">${t.isPending ? '待儲存上傳' : '已存於雲端'}</div>
+              </div>
+            </div>
+            <button type="button" data-remove-it-ticket="${escapeHtml(t.id)}" data-remove-it-pending="${t.isPending ? '1' : '0'}" class="text-slate-400 hover:text-rose-500 p-1.5 shrink-0" aria-label="移除票證">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function handlePickItineraryTickets(event) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = '';
+      if (!files.length) return;
+
+      const btnText = document.getElementById('it-ticket-upload-btn-text');
+      const origText = btnText.textContent;
+      const existingCount = editingItineraryItemId
+        ? (appState.itineraryTickets || []).filter(
+            t => t.itemId === editingItineraryItemId && !pendingItTicketIdsToDelete.includes(t.id)
+          ).length
+        : 0;
+      try {
+        for (let i = 0; i < files.length; i++) {
+          btnText.textContent = `處理中 (${i + 1}/${files.length})`;
+          const dataUrl = await compressCouponImage(files[i]);
+          const seq = existingCount + pendingItTicketsToAdd.length + 1;
+          pendingItTicketsToAdd.push({
+            id: `tkt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            title: `票證 ${seq}`,
+            imageDataUrl: dataUrl,
+            createdAt: new Date(Date.now() + i).toISOString()
+          });
+        }
+        renderItineraryTicketPreviewsInModal();
+        showToast(`已選取 ${files.length} 張票證，可修改名稱後按儲存`);
+      } catch (err) {
+        console.error('處理票證圖片失敗：', err);
+        alert('處理票證圖片失敗：' + (err?.message || '請稍後再試'));
+      } finally {
+        btnText.textContent = origText;
+      }
+    }
+
+    // --- 行程 24 小時制滾輪時間選擇器 ---
+    const WHEEL_ITEM_HEIGHT = 36;
+
+    function pad2(n) {
+      return String(Math.max(0, Math.floor(Number(n) || 0))).padStart(2, '0');
+    }
+
+    function parseHHMM(str) {
+      const m = /(\d{1,2}):(\d{2})/.exec(String(str || ''));
+      if (!m) return null;
+      const h = Math.max(0, Math.min(23, Number(m[1])));
+      const min = Math.max(0, Math.min(59, Number(m[2])));
+      return { h, min };
+    }
+
+    function parseItineraryTimeRange(item) {
+      if (item?.startTime) {
+        return {
+          start: String(item.startTime).trim(),
+          end: String(item.endTime || '').trim()
+        };
+      }
+      const raw = String(item?.time || '').trim();
+      const rangeMatch = /(\d{1,2}:\d{2})\s*[-~～至]\s*(\d{1,2}:\d{2})/.exec(raw);
+      if (rangeMatch) {
+        return { start: rangeMatch[1], end: rangeMatch[2] };
+      }
+      const single = parseHHMM(raw);
+      if (single) {
+        return { start: `${pad2(single.h)}:${pad2(single.min)}`, end: '' };
+      }
+      return { start: raw || '彈性', end: '' };
+    }
+
+    function initItineraryTimeWheels() {
+      if (itWheelInitialized) return;
+      itWheelInitialized = true;
+
+      const hourCol = document.getElementById('it-wheel-hour');
+      const minCol = document.getElementById('it-wheel-minute');
+
+      hourCol.innerHTML = Array.from({ length: 24 }, (_, h) =>
+        `<div class="time-wheel-item" data-wheel-hour="${h}">${pad2(h)}</div>`
+      ).join('');
+      minCol.innerHTML = Array.from({ length: 60 }, (_, m) =>
+        `<div class="time-wheel-item" data-wheel-min="${m}">${pad2(m)}</div>`
+      ).join('');
+
+      let hTimer = null;
+      let mTimer = null;
+
+      hourCol.addEventListener('scroll', () => {
+        if (itWheelProgrammaticSync) return;
+        const idx = Math.max(0, Math.min(23, Math.round(hourCol.scrollTop / WHEEL_ITEM_HEIGHT)));
+        applyWheelSelection(idx, null);
+        clearTimeout(hTimer);
+        hTimer = setTimeout(() => {
+          const snapped = Math.max(0, Math.min(23, Math.round(hourCol.scrollTop / WHEEL_ITEM_HEIGHT)));
+          applyWheelSelection(snapped, null);
+        }, 80);
+      });
+
+      minCol.addEventListener('scroll', () => {
+        if (itWheelProgrammaticSync) return;
+        const idx = Math.max(0, Math.min(59, Math.round(minCol.scrollTop / WHEEL_ITEM_HEIGHT)));
+        applyWheelSelection(null, idx);
+        clearTimeout(mTimer);
+        mTimer = setTimeout(() => {
+          const snapped = Math.max(0, Math.min(59, Math.round(minCol.scrollTop / WHEEL_ITEM_HEIGHT)));
+          applyWheelSelection(null, snapped);
+        }, 80);
+      });
+
+      hourCol.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-wheel-hour]');
+        if (!el) return;
+        const h = Number(el.dataset.wheelHour);
+        applyWheelSelection(h, null);
+        hourCol.scrollTo({ top: h * WHEEL_ITEM_HEIGHT, behavior: 'smooth' });
+      });
+
+      minCol.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-wheel-min]');
+        if (!el) return;
+        const m = Number(el.dataset.wheelMin);
+        applyWheelSelection(null, m);
+        minCol.scrollTo({ top: m * WHEEL_ITEM_HEIGHT, behavior: 'smooth' });
+      });
+    }
+
+    function applyWheelSelection(newHour, newMin) {
+      if (itActiveWheelTarget === 'start') {
+        if (newHour !== null) itStartHour = newHour;
+        if (newMin !== null) itStartMinute = newMin;
+      } else {
+        if (newHour !== null) itEndHour = newHour;
+        if (newMin !== null) itEndMinute = newMin;
+      }
+      updateItineraryTimeDisplayUI();
+      highlightWheelActiveItems();
+    }
+
+    function highlightWheelActiveItems() {
+      const targetH = itActiveWheelTarget === 'start' ? itStartHour : itEndHour;
+      const targetM = itActiveWheelTarget === 'start' ? itStartMinute : itEndMinute;
+      document.querySelectorAll('#it-wheel-hour .time-wheel-item').forEach((el, idx) => {
+        el.classList.toggle('active', idx === targetH);
+      });
+      document.querySelectorAll('#it-wheel-minute .time-wheel-item').forEach((el, idx) => {
+        el.classList.toggle('active', idx === targetM);
+      });
+    }
+
+    function syncWheelsToActiveTarget(smooth = true) {
+      const hourCol = document.getElementById('it-wheel-hour');
+      const minCol = document.getElementById('it-wheel-minute');
+      const targetH = itActiveWheelTarget === 'start' ? itStartHour : itEndHour;
+      const targetM = itActiveWheelTarget === 'start' ? itStartMinute : itEndMinute;
+
+      itWheelProgrammaticSync = true;
+      hourCol.scrollTo({ top: targetH * WHEEL_ITEM_HEIGHT, behavior: smooth ? 'smooth' : 'auto' });
+      minCol.scrollTo({ top: targetM * WHEEL_ITEM_HEIGHT, behavior: smooth ? 'smooth' : 'auto' });
+      highlightWheelActiveItems();
+      setTimeout(() => {
+        itWheelProgrammaticSync = false;
+      }, smooth ? 260 : 40);
+    }
+
+    function updateItineraryTimeDisplayUI() {
+      const useEnd = document.getElementById('it-use-end-time').checked;
+      const startBtn = document.getElementById('btn-it-pick-start');
+      const endBtn = document.getElementById('btn-it-pick-end');
+
+      document.getElementById('it-start-display').textContent = `${pad2(itStartHour)}:${pad2(itStartMinute)}`;
+      document.getElementById('it-end-display').textContent = useEnd ? `${pad2(itEndHour)}:${pad2(itEndMinute)}` : '不設定';
+
+      if (!useEnd && itActiveWheelTarget === 'end') {
+        itActiveWheelTarget = 'start';
+      }
+
+      const startActive = itActiveWheelTarget === 'start';
+      startBtn.className = startActive
+        ? 'rounded-xl px-3 py-2 border-2 text-left transition bg-white border-sky-500 shadow-sm'
+        : 'rounded-xl px-3 py-2 border-2 text-left transition bg-white border-slate-200 hover:border-slate-300';
+      startBtn.querySelector('div').className = startActive ? 'text-[10px] font-bold text-sky-600' : 'text-[10px] font-bold text-slate-400';
+
+      if (!useEnd) {
+        endBtn.className = 'rounded-xl px-3 py-2 border-2 text-left transition bg-slate-100/70 border-slate-200 opacity-60';
+        endBtn.querySelector('div').className = 'text-[10px] font-bold text-slate-400';
+      } else {
+        const endActive = itActiveWheelTarget === 'end';
+        endBtn.className = endActive
+          ? 'rounded-xl px-3 py-2 border-2 text-left transition bg-white border-sky-500 shadow-sm'
+          : 'rounded-xl px-3 py-2 border-2 text-left transition bg-white border-slate-200 hover:border-slate-300';
+        endBtn.querySelector('div').className = endActive ? 'text-[10px] font-bold text-sky-600' : 'text-[10px] font-bold text-slate-400';
+      }
+    }
+
+    function openAddItineraryModal(editIdx = null) {
+      initItineraryTimeWheels();
+      editingItineraryIdx = typeof editIdx === 'number' ? editIdx : null;
+      pendingItTicketsToAdd = [];
+      pendingItTicketIdsToDelete = [];
+      pendingItTicketTitleEdits = {};
+      const dayKey = String(currentDay);
+      const titleEl = document.getElementById('modal-itinerary-title');
+      const useEndCb = document.getElementById('it-use-end-time');
+
+      if (editingItineraryIdx !== null && appState.itinerary[dayKey]?.[editingItineraryIdx]) {
+        const item = appState.itinerary[dayKey][editingItineraryIdx];
+        editingItineraryItemId = String(item.id || `it_${dayKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`);
+        const range = parseItineraryTimeRange(item);
+        const s = parseHHMM(range.start) || { h: 9, min: 0 };
+        const e = parseHHMM(range.end);
+
+        titleEl.innerHTML = `編輯行程 (Day <span id="modal-day-num">${currentDay}</span>)`;
+        itStartHour = s.h;
+        itStartMinute = s.min;
+        if (e) {
+          useEndCb.checked = true;
+          itEndHour = e.h;
+          itEndMinute = e.min;
+        } else {
+          useEndCb.checked = false;
+          itEndHour = Math.min(23, s.h + 1);
+          itEndMinute = s.min;
+        }
+        document.getElementById('it-title').value = item.title || '';
+        document.getElementById('it-note').value = item.note || '';
+        document.getElementById('it-map').value = item.mapUrl || '';
+      } else {
+        editingItineraryItemId = `it_${dayKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        titleEl.innerHTML = `新增行程 (Day <span id="modal-day-num">${currentDay}</span>)`;
+        const now = new Date();
+        itStartHour = now.getHours();
+        itStartMinute = Math.floor(now.getMinutes() / 5) * 5;
+        itEndHour = (itStartHour + 1) % 24;
+        itEndMinute = itStartMinute;
+        useEndCb.checked = true;
+        document.getElementById('it-title').value = '';
+        document.getElementById('it-note').value = '';
+        document.getElementById('it-map').value = '';
+      }
+
+      itActiveWheelTarget = 'start';
+      const delModalBtn = document.getElementById('btn-delete-itinerary-modal');
+      if (delModalBtn) {
+        delModalBtn.classList.toggle('hidden', editingItineraryIdx === null);
+      }
+      updateItineraryTimeDisplayUI();
+      renderItineraryTicketPreviewsInModal();
+
+      const modal = document.getElementById('modal-itinerary');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      requestAnimationFrame(() => {
+        syncWheelsToActiveTarget(false);
+      });
+    }
+
     function closeAddItineraryModal() {
+      editingItineraryIdx = null;
+      editingItineraryItemId = '';
+      pendingItTicketsToAdd = [];
+      pendingItTicketIdsToDelete = [];
+      pendingItTicketTitleEdits = {};
       const modal = document.getElementById('modal-itinerary');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
 
     async function saveNewItinerary() {
-      const time = document.getElementById('it-time').value.trim() || '彈性';
       const title = document.getElementById('it-title').value.trim();
       const note = document.getElementById('it-note').value.trim();
       const mapUrl = document.getElementById('it-map').value.trim();
-      if (!title) return;
+      if (!title) {
+        showToast('請輸入景點或餐廳名稱');
+        return;
+      }
+
+      const useEnd = document.getElementById('it-use-end-time').checked;
+      const startTime = `${pad2(itStartHour)}:${pad2(itStartMinute)}`;
+      const endTime = useEnd ? `${pad2(itEndHour)}:${pad2(itEndMinute)}` : '';
+      const time = endTime ? `${startTime} - ${endTime}` : startTime;
 
       const dayKey = String(currentDay);
+      const itemId = editingItineraryItemId || `it_${dayKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const nextList = [...(appState.itinerary[dayKey] || [])];
+      const entry = { id: itemId, time, startTime, endTime, title, note, mapUrl };
+      if (editingItineraryIdx !== null && nextList[editingItineraryIdx]) {
+        nextList[editingItineraryIdx] = entry;
+      } else {
+        nextList.push(entry);
+      }
+
+      // 依開始時間由早到晚自動排序當日行程
+      nextList.sort((a, b) => {
+        const ra = parseItineraryTimeRange(a);
+        const rb = parseItineraryTimeRange(b);
+        const pa = parseHHMM(ra.start);
+        const pb = parseHHMM(rb.start);
+        const va = pa ? pa.h * 60 + pa.min : 9999;
+        const vb = pb ? pb.h * 60 + pb.min : 9999;
+        return va - vb;
+      });
+
+      const ticketsToAdd = [...pendingItTicketsToAdd];
+      const ticketIdsToDelete = [...pendingItTicketIdsToDelete];
+      const ticketTitleEdits = { ...pendingItTicketTitleEdits };
       const nextDays = {
         ...appState.itinerary,
-        [dayKey]: [...(appState.itinerary[dayKey] || []), { time, title, note, mapUrl }]
+        [dayKey]: nextList
       };
       appState.itinerary = nextDays;
-      renderItinerary();
       closeAddItineraryModal();
+      renderItinerary();
 
-      document.getElementById('it-time').value = '';
-      document.getElementById('it-title').value = '';
-      document.getElementById('it-note').value = '';
-      document.getElementById('it-map').value = '';
+      const tasks = [saveSection('itinerary', { days: nextDays })];
+      if (db && isAuthorized) {
+        ticketsToAdd.forEach(t => {
+          const finalTitle = (ticketTitleEdits[t.id] !== undefined ? ticketTitleEdits[t.id] : t.title).trim() || '景點票證';
+          tasks.push(
+            setDoc(doc(db, 'trips', TRIP_ID, 'itineraryTickets', t.id), {
+              itemId,
+              title: finalTitle,
+              imageDataUrl: t.imageDataUrl,
+              createdAt: t.createdAt
+            })
+          );
+        });
+        Object.entries(ticketTitleEdits).forEach(([tid, newTitle]) => {
+          if (ticketIdsToDelete.includes(tid)) return;
+          if (ticketsToAdd.some(t => t.id === tid)) return;
+          tasks.push(
+            setDoc(doc(db, 'trips', TRIP_ID, 'itineraryTickets', tid), { title: String(newTitle || '').trim() || '景點票證' }, { merge: true })
+          );
+        });
+        ticketIdsToDelete.forEach(tid => {
+          tasks.push(deleteDoc(doc(db, 'trips', TRIP_ID, 'itineraryTickets', tid)).catch(() => {}));
+        });
+      }
+      await Promise.all(tasks);
 
-      await saveSection('itinerary', { days: nextDays });
+      // 若是從詳細資訊視窗點鉛筆進來編輯，同步更新詳細資訊視窗顯示
+      if (viewingItineraryIdx !== null && !document.getElementById('modal-itinerary-detail').classList.contains('hidden')) {
+        const newIdx = nextList.findIndex(x => x.id === itemId);
+        if (newIdx !== -1) {
+          viewingItineraryIdx = newIdx;
+          renderItineraryDetailModal();
+        } else {
+          closeItineraryDetailModal();
+        }
+      }
+      showToast('行程已儲存並同步');
     }
 
     async function deleteItinerary(idx) {
-      if (!confirm('確定刪除此行程？')) return;
       const dayKey = String(currentDay);
-      const nextList = [...(appState.itinerary[dayKey] || [])];
+      const list = appState.itinerary[dayKey] || [];
+      const target = list[idx];
+      if (!target) return false;
+
+      const localTickets = getTicketsForItineraryItem(target);
+      const ticketHint = localTickets.length
+        ? `\n（同時會將此行程已上傳的 ${localTickets.length} 張景點票證一併從資料庫徹底刪除）`
+        : '';
+      if (!confirm(`確定刪除行程「${target.title}」？${ticketHint}`)) return false;
+
+      const nextList = [...list];
       nextList.splice(idx, 1);
       const nextDays = { ...appState.itinerary, [dayKey]: nextList };
       appState.itinerary = nextDays;
+
+      // 先從記憶體移除對應票證並即時更新畫面
+      const targetId = String(target.id || '').trim();
+      if (targetId) {
+        appState.itineraryTickets = (appState.itineraryTickets || []).filter(t => t.itemId !== targetId);
+      }
       renderItinerary();
+
       await saveSection('itinerary', { days: nextDays });
+
+      let deletedTicketCount = 0;
+      if (targetId && db && isAuthorized) {
+        const ticketIdsToDelete = new Set(localTickets.map(t => t.id));
+        // 雙重清查 Firestore 資料庫中所有屬於此行程的票證文件，避免殘留垃圾檔
+        try {
+          const q = query(collection(db, 'trips', TRIP_ID, 'itineraryTickets'), where('itemId', '==', targetId));
+          const snap = await getDocs(q);
+          snap.forEach(d => ticketIdsToDelete.add(d.id));
+        } catch {
+          // 離線狀態下使用本機快取已收集到的 ticketIdsToDelete
+        }
+
+        if (ticketIdsToDelete.size > 0) {
+          deletedTicketCount = ticketIdsToDelete.size;
+          await Promise.all(
+            Array.from(ticketIdsToDelete).map(tid =>
+              deleteDoc(doc(db, 'trips', TRIP_ID, 'itineraryTickets', tid)).catch(() => {})
+            )
+          );
+        }
+      }
+
+      showToast(deletedTicketCount > 0 ? `已刪除行程並清理 ${deletedTicketCount} 張票證` : '已刪除行程');
+      return true;
+    }
+
+    async function deleteItineraryFromEditModal() {
+      if (editingItineraryIdx === null) return;
+      const idxToDelete = editingItineraryIdx;
+      const deleted = await deleteItinerary(idxToDelete);
+      if (deleted) {
+        closeAddItineraryModal();
+        closeItineraryDetailModal();
+      }
     }
 
     // --- 渲染：待買清單與自訂分類 ---
@@ -2329,13 +3181,40 @@
       }
     }
 
+    function getActiveViewerItems() {
+      if (viewerMode === 'ticket') {
+        return (appState.itineraryTickets || []).filter(t => t.itemId === viewerTicketItemId);
+      }
+      return getCouponsForCategory(viewerCouponCategory);
+    }
+
     function openCouponViewer(catName, startIndex = 0) {
       const items = getCouponsForCategory(catName);
       if (!items.length) {
         showToast(`「${catName}」尚未上傳優惠券`);
         return;
       }
+      viewerMode = 'coupon';
       viewerCouponCategory = catName;
+      viewerTicketItemId = null;
+      viewerTicketLabel = '';
+      viewerCouponIndex = Math.max(0, Math.min(startIndex, items.length - 1));
+      const modal = document.getElementById('modal-coupon-viewer');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderCouponViewer();
+    }
+
+    function openTicketViewer(itemId, itemTitle, startIndex = 0) {
+      const items = (appState.itineraryTickets || []).filter(t => t.itemId === String(itemId));
+      if (!items.length) {
+        showToast('此景點尚未上傳票證');
+        return;
+      }
+      viewerMode = 'ticket';
+      viewerTicketItemId = String(itemId);
+      viewerTicketLabel = String(itemTitle || '景點票證');
+      viewerCouponCategory = null;
       viewerCouponIndex = Math.max(0, Math.min(startIndex, items.length - 1));
       const modal = document.getElementById('modal-coupon-viewer');
       modal.classList.remove('hidden');
@@ -2344,7 +3223,10 @@
     }
 
     function closeCouponViewer() {
+      viewerMode = 'coupon';
       viewerCouponCategory = null;
+      viewerTicketItemId = null;
+      viewerTicketLabel = '';
       viewerCouponIndex = 0;
       const modal = document.getElementById('modal-coupon-viewer');
       modal.classList.add('hidden');
@@ -2353,7 +3235,7 @@
     }
 
     function renderCouponViewer() {
-      const items = getCouponsForCategory(viewerCouponCategory);
+      const items = getActiveViewerItems();
       if (!items.length) {
         closeCouponViewer();
         return;
@@ -2362,24 +3244,68 @@
       if (viewerCouponIndex < 0) viewerCouponIndex = 0;
 
       const cur = items[viewerCouponIndex];
-      document.getElementById('viewer-coupon-cat').textContent = `商店分類：${viewerCouponCategory}`;
-      document.getElementById('viewer-coupon-title').textContent = cur.title || `${viewerCouponCategory} 優惠券`;
+      const manageBtn = document.getElementById('btn-viewer-manage');
+      if (viewerMode === 'ticket') {
+        document.getElementById('viewer-coupon-cat').textContent = `景點票證：${viewerTicketLabel}`;
+        document.getElementById('viewer-coupon-title').textContent = cur.title || `${viewerTicketLabel} 票證`;
+        if (manageBtn) manageBtn.classList.add('hidden');
+      } else {
+        document.getElementById('viewer-coupon-cat').textContent = `商店分類：${viewerCouponCategory}`;
+        document.getElementById('viewer-coupon-title').textContent = cur.title || `${viewerCouponCategory} 優惠券`;
+        if (manageBtn) manageBtn.classList.remove('hidden');
+      }
       document.getElementById('viewer-coupon-index').textContent = `${viewerCouponIndex + 1} / ${items.length}`;
       document.getElementById('viewer-coupon-img').src = cur.imageDataUrl;
 
       const navRow = document.getElementById('viewer-nav-row');
       const thumbsRow = document.getElementById('viewer-thumbs');
+      const pillsRow = document.getElementById('viewer-pills');
+      const sidePrev = document.getElementById('btn-viewer-side-prev');
+      const sideNext = document.getElementById('btn-viewer-side-next');
+      const hintEl = document.getElementById('viewer-hint-text');
       const hasMultiple = items.length > 1;
+
       navRow.classList.toggle('hidden', !hasMultiple);
       thumbsRow.classList.toggle('hidden', !hasMultiple);
+      pillsRow.classList.toggle('hidden', !hasMultiple);
+      sidePrev.classList.toggle('hidden', !hasMultiple);
+      sideNext.classList.toggle('hidden', !hasMultiple);
+
+      if (hintEl) {
+        hintEl.textContent = hasMultiple
+          ? '左右滑動或點上方編號可快速切換每位家人票券'
+          : '可將螢幕調亮方便工作人員掃描條碼';
+      }
 
       if (hasMultiple) {
+        pillsRow.innerHTML = items.map((c, idx) => {
+          const active = idx === viewerCouponIndex;
+          const shortTitle = c.title || `第 ${idx + 1} 張`;
+          return `
+            <button type="button" data-viewer-thumb="${idx}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
+              active
+                ? 'bg-amber-400 text-slate-950 shadow-md'
+                : 'bg-white/15 hover:bg-white/25 text-white/90'
+            }">
+              <span class="font-mono mr-1">${idx + 1}.</span>${escapeHtml(shortTitle)}
+            </button>
+          `;
+        }).join('');
+
         thumbsRow.innerHTML = items.map((c, idx) => `
-          <button type="button" data-viewer-thumb="${idx}" class="w-14 h-14 rounded-lg overflow-hidden bg-white p-0.5 shrink-0 border-2 ${idx === viewerCouponIndex ? 'border-amber-400' : 'border-transparent opacity-60'}">
+          <button type="button" data-viewer-thumb="${idx}" class="relative w-14 h-14 rounded-lg overflow-hidden bg-white p-0.5 shrink-0 border-2 transition ${idx === viewerCouponIndex ? 'border-amber-400 scale-105' : 'border-transparent opacity-60'}">
             <img src="${c.imageDataUrl}" alt="" class="w-full h-full object-cover rounded" />
+            <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full ${idx === viewerCouponIndex ? 'bg-amber-500 text-slate-950' : 'bg-slate-900/75 text-white'} text-[9px] font-mono font-bold flex items-center justify-center">${idx + 1}</span>
           </button>
         `).join('');
       }
+    }
+
+    function stepCouponViewer(delta) {
+      const items = getActiveViewerItems();
+      if (items.length <= 1) return;
+      viewerCouponIndex = (viewerCouponIndex + delta + items.length) % items.length;
+      renderCouponViewer();
     }
 
     function closeShoppingDetailModal() {
@@ -2429,11 +3355,11 @@
 
     async function deleteShoppingFromDetail() {
       if (editingShopIdx === null || !appState.shopping[editingShopIdx]) return;
-      const item = appState.shopping[editingShopIdx];
-      if (!confirm(`確定刪除待買項目「${item.name}」？`)) return;
       const idxToDelete = editingShopIdx;
-      closeShoppingDetailModal();
-      await deleteShop(idxToDelete);
+      const deleted = await deleteShop(idxToDelete);
+      if (deleted) {
+        closeShoppingDetailModal();
+      }
     }
 
     function updateNewShopPhotoPreviewUI() {
@@ -2535,13 +3461,55 @@
 
     async function deleteShop(idx) {
       const target = appState.shopping[idx];
+      if (!target) return false;
+
+      const targetId = target.id !== undefined && target.id !== null ? String(target.id).trim() : '';
+      const hasLocalPhoto = Boolean(targetId && appState.shopPhotos?.[targetId]);
+      const photoHint = hasLocalPhoto
+        ? '\n（同時會將此項目已上傳的商品照片從資料庫徹底刪除）'
+        : '';
+      if (!confirm(`確定刪除待買項目「${target.name}」？${photoHint}`)) return false;
+
       const nextItems = appState.shopping.filter((_, i) => i !== idx);
       appState.shopping = nextItems;
+      if (targetId && appState.shopPhotos?.[targetId]) {
+        const nextPhotos = { ...appState.shopPhotos };
+        delete nextPhotos[targetId];
+        appState.shopPhotos = nextPhotos;
+      }
       renderShopping();
       await saveShoppingState();
-      if (target && appState.shopPhotos?.[String(target.id)] && db && isAuthorized) {
-        deleteDoc(doc(db, 'trips', TRIP_ID, 'shopPhotos', String(target.id))).catch(() => {});
+
+      let deletedPhotoCount = 0;
+      if (targetId && db && isAuthorized) {
+        const photoDocIds = new Set();
+        if (hasLocalPhoto) photoDocIds.add(targetId);
+
+        // 雙重清查 Firestore 中屬於此待買項目的所有照片文件，避免殘留垃圾檔
+        try {
+          const q = query(collection(db, 'trips', TRIP_ID, 'shopPhotos'), where('itemId', '==', targetId));
+          const snap = await getDocs(q);
+          snap.forEach(d => photoDocIds.add(d.id));
+        } catch {
+          // 離線狀態下仍嘗試依文件 ID 排隊刪除
+          photoDocIds.add(targetId);
+        }
+
+        // 即使未命中 query，也直接確保同 ID 文件被移除
+        if (photoDocIds.size === 0) {
+          await deleteDoc(doc(db, 'trips', TRIP_ID, 'shopPhotos', targetId)).catch(() => {});
+        } else {
+          deletedPhotoCount = photoDocIds.size;
+          await Promise.all(
+            Array.from(photoDocIds).map(pid =>
+              deleteDoc(doc(db, 'trips', TRIP_ID, 'shopPhotos', pid)).catch(() => {})
+            )
+          );
+        }
       }
+
+      showToast(deletedPhotoCount > 0 ? '已刪除待買項目並清理商品照片' : '已刪除待買項目');
+      return true;
     }
 
     // --- 匯率換算、記帳與分帳 ---
@@ -2554,16 +3522,41 @@
     }
 
     function getMembersList() {
-      const list = Array.isArray(appState.expenses.members) ? [...appState.expenses.members] : [];
+      const merged = new Map();
+
+      // 1. 獨立 members 子集合（最權威、互不覆蓋）
+      (appState.membersCollection || []).forEach(m => {
+        const id = normalizeMemberId(m.id || m.email);
+        if (!id) return;
+        merged.set(id, {
+          id,
+          email: m.email || (id.includes('@') ? id : ''),
+          name: m.name || (id.includes('@') ? id.split('@')[0] : id)
+        });
+      });
+
+      // 2. 向下相容舊版 expenses.members
+      (appState.expenses.members || []).forEach(m => {
+        const id = normalizeMemberId(m.id || m.email);
+        if (!id || merged.has(id)) return;
+        merged.set(id, {
+          id,
+          email: m.email || (id.includes('@') ? id : ''),
+          name: m.name || (id.includes('@') ? id.split('@')[0] : id)
+        });
+      });
+
+      // 3. 確保目前登入者永遠在清單中
       const myId = getMyMemberId();
-      if (myId && !list.some(m => normalizeMemberId(m.id || m.email) === myId)) {
-        list.unshift({
+      if (myId && !merged.has(myId)) {
+        merged.set(myId, {
           id: myId,
           email: currentUser.email,
           name: currentUser.displayName || currentUser.email.split('@')[0]
         });
       }
-      return list;
+
+      return Array.from(merged.values());
     }
 
     function getMemberName(memberId) {
@@ -2581,23 +3574,40 @@
       return found?.email || (key.includes('@') ? key : '');
     }
 
-    function ensureCurrentUserInMembers() {
-      if (memberAutoRegistered || !currentUser || !currentUser.email || !isAuthorized) return;
-      const myId = getMyMemberId();
-      const existing = appState.expenses.members || [];
-      const alreadyExists = existing.some(m => normalizeMemberId(m.id || m.email) === myId);
-      memberAutoRegistered = true;
-      if (!alreadyExists) {
-        const nextMembers = [
-          ...existing,
+    function migrateLegacyMembersToCollection(legacyMembers) {
+      if (!db || !isAuthorized || !Array.isArray(legacyMembers) || !legacyMembers.length) return;
+      const existingIds = new Set((appState.membersCollection || []).map(m => normalizeMemberId(m.id || m.email)));
+      legacyMembers.forEach(m => {
+        const id = normalizeMemberId(m.id || m.email);
+        if (!id || existingIds.has(id)) return;
+        setDoc(
+          doc(db, 'trips', TRIP_ID, 'members', id),
           {
-            id: myId,
-            email: currentUser.email,
-            name: currentUser.displayName || currentUser.email.split('@')[0]
-          }
-        ];
-        appState.expenses = { ...appState.expenses, members: nextMembers };
-        saveSection('expenses', appState.expenses);
+            id,
+            email: m.email || (id.includes('@') ? id : ''),
+            name: m.name || (id.includes('@') ? id.split('@')[0] : id),
+            updatedAt: new Date().toISOString()
+          },
+          { merge: true }
+        ).catch(() => {});
+      });
+    }
+
+    function ensureCurrentUserInMembers() {
+      if (memberAutoRegistered || !currentUser || !currentUser.email || !isAuthorized || !db) return;
+      const myId = getMyMemberId();
+      const existsInCol = (appState.membersCollection || []).some(m => normalizeMemberId(m.id || m.email) === myId);
+      memberAutoRegistered = true;
+      if (!existsInCol) {
+        const legacySelf = (appState.expenses.members || []).find(m => normalizeMemberId(m.id || m.email) === myId);
+        const memberDoc = {
+          id: myId,
+          email: currentUser.email,
+          name: legacySelf?.name || currentUser.displayName || currentUser.email.split('@')[0],
+          updatedAt: new Date().toISOString()
+        };
+        // 只寫入自己的獨立成員文件，絕對不會覆蓋其他家庭成員
+        setDoc(doc(db, 'trips', TRIP_ID, 'members', myId), memberDoc, { merge: true }).catch(() => {});
       }
     }
 
@@ -3402,13 +4412,20 @@
         showToast('此成員已存在清單中');
         return;
       }
-      const nextMembers = [...list, { id, email, name: displayName }];
+      const newMember = { id, email, name: displayName };
+      const nextMembers = [...list, newMember];
+      appState.membersCollection = nextMembers;
       appState.expenses = { ...appState.expenses, members: nextMembers };
       document.getElementById('new-member-name').value = '';
       document.getElementById('new-member-email').value = '';
       renderMembersEditor();
       renderExpenses();
-      await saveSection('expenses', appState.expenses);
+      if (db && isAuthorized) {
+        await Promise.all([
+          setDoc(doc(db, 'trips', TRIP_ID, 'members', id), { ...newMember, updatedAt: new Date().toISOString() }, { merge: true }),
+          saveSection('expenses', appState.expenses)
+        ]);
+      }
       showToast('已新增分帳成員');
     }
 
@@ -3420,10 +4437,19 @@
         const nextName = input ? input.value.trim() : m.name;
         return { ...m, name: nextName || m.name };
       });
+      appState.membersCollection = nextMembers;
       appState.expenses = { ...appState.expenses, members: nextMembers };
       closeMembersModal();
       renderExpenses();
-      await saveSection('expenses', appState.expenses);
+      if (db && isAuthorized) {
+        const nowIso = new Date().toISOString();
+        await Promise.all([
+          ...nextMembers.map(m =>
+            setDoc(doc(db, 'trips', TRIP_ID, 'members', normalizeMemberId(m.id || m.email)), { ...m, updatedAt: nowIso }, { merge: true })
+          ),
+          saveSection('expenses', appState.expenses)
+        ]);
+      }
       showToast('成員暱稱已更新並同步');
     }
 
@@ -3432,11 +4458,18 @@
       const target = list[idx];
       if (!target || normalizeMemberId(target.id || target.email) === getMyMemberId()) return;
       if (!confirm(`確定移除成員「${target.name}」？（已記錄的歷史消費不會被刪除）`)) return;
+      const targetId = normalizeMemberId(target.id || target.email);
       const nextMembers = list.filter((_, i) => i !== idx);
+      appState.membersCollection = nextMembers;
       appState.expenses = { ...appState.expenses, members: nextMembers };
       renderMembersEditor();
       renderExpenses();
-      await saveSection('expenses', appState.expenses);
+      if (db && isAuthorized) {
+        await Promise.all([
+          deleteDoc(doc(db, 'trips', TRIP_ID, 'members', targetId)).catch(() => {}),
+          saveSection('expenses', appState.expenses)
+        ]);
+      }
     }
 
     // --- 匯出 / 匯入 JSON 並同步至 Firestore ---
@@ -3537,6 +4570,17 @@
       document.getElementById('tab-' + tabId).classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
       document.getElementById('nav-' + tabId).classList.add('active');
+
+      if (tabId !== 'itinerary' && itineraryEditMode) {
+        setItineraryEditMode(false);
+      }
+
+      if (tabId === 'itinerary') {
+        updateItineraryDayPills();
+        const autoDay = getTodayTripDay() || 1;
+        selectDay(autoDay, true);
+      }
+      updateItineraryFabVisibility();
     }
 
     // --- Google 登入 / 登出 ---
@@ -3591,8 +4635,74 @@
     });
 
     document.getElementById('itinerary-list').addEventListener('click', (e) => {
+      if (e.target.closest('[data-stop-card]')) return;
+
+      const editBtn = e.target.closest('[data-edit-itinerary]');
+      if (editBtn && itineraryEditMode) {
+        openAddItineraryModal(Number(editBtn.dataset.editItinerary));
+        return;
+      }
       const delBtn = e.target.closest('[data-delete-itinerary]');
-      if (delBtn) deleteItinerary(Number(delBtn.dataset.deleteItinerary));
+      if (delBtn && itineraryEditMode) {
+        deleteItinerary(Number(delBtn.dataset.deleteItinerary));
+        return;
+      }
+      const quickTicketBtn = e.target.closest('[data-quick-open-ticket]');
+      if (quickTicketBtn) {
+        const idx = Number(quickTicketBtn.dataset.quickOpenTicket);
+        const item = appState.itinerary[String(currentDay)]?.[idx];
+        if (item?.id) openTicketViewer(String(item.id), item.title, 0);
+        return;
+      }
+      const cardEl = e.target.closest('[data-open-itinerary]');
+      if (cardEl) {
+        openItineraryDetailModal(Number(cardEl.dataset.openItinerary));
+      }
+    });
+
+    // 行程詳細資訊懸浮視窗事件
+    document.getElementById('btn-it-detail-edit').addEventListener('click', () => {
+      if (viewingItineraryIdx === null) return;
+      openAddItineraryModal(viewingItineraryIdx);
+    });
+    document.getElementById('btn-close-it-detail-x').addEventListener('click', closeItineraryDetailModal);
+    document.getElementById('btn-close-it-detail').addEventListener('click', closeItineraryDetailModal);
+    document.getElementById('modal-itinerary-detail').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-itinerary-detail') closeItineraryDetailModal();
+    });
+
+    // 行程編輯視窗票證上傳與移除事件
+    document.getElementById('btn-it-upload-ticket').addEventListener('click', () => {
+      document.getElementById('input-it-ticket-upload').click();
+    });
+    document.getElementById('input-it-ticket-upload').addEventListener('change', handlePickItineraryTickets);
+    document.getElementById('it-ticket-preview-list').addEventListener('input', (e) => {
+      const input = e.target.closest('[data-it-ticket-title-id]');
+      if (!input) return;
+      const tid = input.dataset.itTicketTitleId;
+      pendingItTicketTitleEdits[tid] = input.value;
+      if (input.dataset.itTicketPending === '1') {
+        const p = pendingItTicketsToAdd.find(x => x.id === tid);
+        if (p) p.title = input.value;
+      }
+    });
+    document.getElementById('it-ticket-preview-list').addEventListener('click', (e) => {
+      const rmBtn = e.target.closest('[data-remove-it-ticket]');
+      if (!rmBtn) return;
+      const tid = rmBtn.dataset.removeItTicket;
+      const isPending = rmBtn.dataset.removeItPending === '1';
+      if (isPending) {
+        pendingItTicketsToAdd = pendingItTicketsToAdd.filter(t => t.id !== tid);
+      } else if (!pendingItTicketIdsToDelete.includes(tid)) {
+        pendingItTicketIdsToDelete.push(tid);
+      }
+      renderItineraryTicketPreviewsInModal();
+    });
+    document.getElementById('btn-toggle-itinerary-edit').addEventListener('click', () => {
+      setItineraryEditMode(!itineraryEditMode);
+    });
+    document.getElementById('btn-exit-itinerary-edit').addEventListener('click', () => {
+      setItineraryEditMode(false);
     });
 
     document.getElementById('shopping-list').addEventListener('click', (e) => {
@@ -3730,17 +4840,16 @@
       }
     });
     document.getElementById('btn-close-coupon-viewer').addEventListener('click', closeCouponViewer);
-    document.getElementById('btn-viewer-prev').addEventListener('click', () => {
-      const items = getCouponsForCategory(viewerCouponCategory);
-      if (!items.length) return;
-      viewerCouponIndex = (viewerCouponIndex - 1 + items.length) % items.length;
-      renderCouponViewer();
-    });
-    document.getElementById('btn-viewer-next').addEventListener('click', () => {
-      const items = getCouponsForCategory(viewerCouponCategory);
-      if (!items.length) return;
-      viewerCouponIndex = (viewerCouponIndex + 1) % items.length;
-      renderCouponViewer();
+    document.getElementById('btn-viewer-prev').addEventListener('click', () => stepCouponViewer(-1));
+    document.getElementById('btn-viewer-next').addEventListener('click', () => stepCouponViewer(1));
+    document.getElementById('btn-viewer-side-prev').addEventListener('click', () => stepCouponViewer(-1));
+    document.getElementById('btn-viewer-side-next').addEventListener('click', () => stepCouponViewer(1));
+    document.getElementById('viewer-pills').addEventListener('click', (e) => {
+      const pillBtn = e.target.closest('[data-viewer-thumb]');
+      if (pillBtn) {
+        viewerCouponIndex = Number(pillBtn.dataset.viewerThumb);
+        renderCouponViewer();
+      }
     });
     document.getElementById('viewer-thumbs').addEventListener('click', (e) => {
       const thumbBtn = e.target.closest('[data-viewer-thumb]');
@@ -3748,6 +4857,28 @@
         viewerCouponIndex = Number(thumbBtn.dataset.viewerThumb);
         renderCouponViewer();
       }
+    });
+    // 支援手機左右滑動手勢切換票券
+    document.getElementById('viewer-stage').addEventListener('touchstart', (e) => {
+      if (!e.touches || !e.touches.length) return;
+      viewerTouchStartX = e.touches[0].clientX;
+      viewerTouchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    document.getElementById('viewer-stage').addEventListener('touchend', (e) => {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - viewerTouchStartX;
+      const dy = e.changedTouches[0].clientY - viewerTouchStartY;
+      if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        stepCouponViewer(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+    // 支援鍵盤左右方向鍵切換與 Esc 關閉
+    document.addEventListener('keydown', (e) => {
+      const viewerModal = document.getElementById('modal-coupon-viewer');
+      if (!viewerModal || viewerModal.classList.contains('hidden')) return;
+      if (e.key === 'ArrowLeft') stepCouponViewer(-1);
+      else if (e.key === 'ArrowRight') stepCouponViewer(1);
+      else if (e.key === 'Escape') closeCouponViewer();
     });
     document.getElementById('btn-viewer-manage').addEventListener('click', () => {
       const cat = viewerCouponCategory;
@@ -3812,8 +4943,29 @@
       if (rmBtn) removeMember(Number(rmBtn.dataset.removeMember));
     });
 
-    document.getElementById('btn-open-itinerary-modal').addEventListener('click', openAddItineraryModal);
+    document.getElementById('btn-open-itinerary-modal').addEventListener('click', () => openAddItineraryModal(null));
+    document.getElementById('btn-close-itinerary-x').addEventListener('click', closeAddItineraryModal);
+    document.getElementById('btn-it-pick-start').addEventListener('click', () => {
+      itActiveWheelTarget = 'start';
+      updateItineraryTimeDisplayUI();
+      syncWheelsToActiveTarget(true);
+    });
+    document.getElementById('btn-it-pick-end').addEventListener('click', () => {
+      const cb = document.getElementById('it-use-end-time');
+      if (!cb.checked) cb.checked = true;
+      itActiveWheelTarget = 'end';
+      updateItineraryTimeDisplayUI();
+      syncWheelsToActiveTarget(true);
+    });
+    document.getElementById('it-use-end-time').addEventListener('change', () => {
+      updateItineraryTimeDisplayUI();
+      syncWheelsToActiveTarget(true);
+    });
+    document.getElementById('modal-itinerary').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-itinerary') closeAddItineraryModal();
+    });
     document.getElementById('btn-cancel-itinerary').addEventListener('click', closeAddItineraryModal);
+    document.getElementById('btn-delete-itinerary-modal').addEventListener('click', deleteItineraryFromEditModal);
     document.getElementById('btn-save-itinerary').addEventListener('click', saveNewItinerary);
     document.getElementById('btn-add-shop').addEventListener('click', addShoppingItem);
     document.getElementById('btn-shop-new-photo').addEventListener('click', () => {
