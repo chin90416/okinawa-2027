@@ -759,16 +759,27 @@
           </button>
         </div>
 
-        <!-- 上傳優惠券區 -->
+        <!-- 新增優惠券區（支援上傳圖片或貼上連結） -->
         <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
-          <input id="coupon-upload-title" type="text" placeholder="優惠券名稱 / 備註（選填，例：免稅+7% 折價券）" class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <input id="coupon-upload-title" type="text" placeholder="優惠券名稱 / 備註（選填，例：免稅10%+最高7%）" class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
           <label id="label-coupon-upload" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer transition">
             <i class="fa-solid fa-cloud-arrow-up"></i>
             <span id="coupon-upload-btn-text">選擇並上傳優惠券圖片（可多選）</span>
             <input id="input-coupon-upload" type="file" accept="image/*" multiple class="hidden" />
           </label>
+          <div class="flex items-center gap-2 text-[11px] text-amber-700/70">
+            <div class="flex-1 border-t border-amber-200"></div>
+            <span>或貼上電子優惠券連結</span>
+            <div class="flex-1 border-t border-amber-200"></div>
+          </div>
+          <div class="flex gap-1.5">
+            <input id="coupon-link-url" type="url" placeholder="https://...（貼上官方領券網址）" class="flex-1 min-w-0 bg-white border border-amber-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button type="button" id="btn-coupon-add-link" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs shrink-0 transition">
+              <i class="fa-solid fa-link mr-1"></i>新增連結
+            </button>
+          </div>
           <p class="text-[11px] text-amber-800/80 leading-relaxed">
-            <i class="fa-solid fa-circle-info mr-1"></i>圖片會自動等比例壓縮（保持條碼清晰），同步至雲端並離線快取，沒網路也能秒開。
+            <i class="fa-solid fa-circle-info mr-1"></i>圖片會自動壓縮離線快取；連結型優惠券（如唐吉訶德電子券）點開後會直接開啟網頁給店員操作。
           </p>
         </div>
 
@@ -795,9 +806,24 @@
     <!-- 多張票券快速切換膠囊列（例如：1 · 大人1 / 2 · 大人2 / 3 · 兒童 / 4 · 幼兒） -->
     <div id="viewer-pills" class="hidden max-w-xl w-full mx-auto flex gap-1.5 overflow-x-auto no-scrollbar pb-2.5 shrink-0"></div>
 
-    <!-- 大圖檢視區（支援左右滑動手勢 + 左右箭頭按鈕） -->
+    <!-- 大圖檢視區（支援左右滑動手勢 + 左右箭頭按鈕；亦支援連結型優惠券卡片） -->
     <div id="viewer-stage" class="relative flex-1 min-h-0 max-w-xl w-full mx-auto flex items-center justify-center overflow-auto bg-white rounded-2xl p-2 shadow-2xl touch-pan-y">
       <img id="viewer-coupon-img" src="" alt="票券圖片" class="max-w-full max-h-full object-contain rounded-lg select-none" />
+      <div id="viewer-coupon-link-card" class="hidden w-full max-w-sm p-6 text-center space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl shadow-sm">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        </div>
+        <div>
+          <div class="text-xs font-bold text-amber-700 mb-1">電子網頁優惠券</div>
+          <div id="viewer-link-card-title" class="text-base font-extrabold text-slate-900 break-words"></div>
+          <div id="viewer-link-card-url" class="text-[11px] text-slate-400 break-all mt-1.5 font-mono"></div>
+        </div>
+        <a id="viewer-link-card-btn" href="#" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold py-3 px-5 rounded-xl text-sm shadow-md transition">
+          <i class="fa-solid fa-up-right-from-square"></i>
+          <span>立即開啟優惠券網頁</span>
+        </a>
+        <p class="text-[11px] text-slate-400">請於結帳前開啟官方網頁出示給店員操作或掃碼</p>
+      </div>
       <button type="button" id="btn-viewer-side-prev" aria-label="上一張" class="hidden absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-900/55 hover:bg-slate-900/80 text-white flex items-center justify-center shadow-lg transition">
         <i class="fa-solid fa-chevron-left text-sm"></i>
       </button>
@@ -1327,11 +1353,16 @@
           const list = [];
           snap.forEach(docSnap => {
             const d = docSnap.data() || {};
+            const url = safeUrl(d.url || '');
+            const imageDataUrl = String(d.imageDataUrl || '');
+            const type = d.type === 'link' || (!imageDataUrl && url) ? 'link' : 'image';
             list.push({
               id: docSnap.id,
+              type,
               category: String(d.category || '').trim(),
               title: String(d.title || '').trim(),
-              imageDataUrl: String(d.imageDataUrl || ''),
+              imageDataUrl,
+              url,
               createdAt: String(d.createdAt || '')
             });
           });
@@ -2845,13 +2876,17 @@
 
       const matched = getCouponsForCategory(catName);
       if (matched.length > 0) {
+        const isSingleLink = matched.length === 1 && matched[0].type === 'link';
+        const rightTag = isSingleLink
+          ? '<i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>開啟連結'
+          : `${matched.length} 筆`;
         bar.innerHTML = `
           <button type="button" data-open-store-coupon="${escapeHtml(catName)}" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-[0.99] text-white font-bold py-2.5 px-3.5 rounded-xl text-xs shadow-sm flex items-center justify-between gap-2 transition">
             <span class="flex items-center gap-2 truncate">
-              <i class="fa-solid fa-ticket text-sm shrink-0"></i>
+              <i class="fa-solid ${isSingleLink ? 'fa-link' : 'fa-ticket'} text-sm shrink-0"></i>
               <span class="truncate">開啟「${escapeHtml(catName)}」商店優惠券</span>
             </span>
-            <span class="bg-white/25 text-white px-2 py-0.5 rounded-full text-[11px] font-mono shrink-0">${matched.length} 張</span>
+            <span class="bg-white/25 text-white px-2 py-0.5 rounded-full text-[11px] font-mono shrink-0">${rightTag}</span>
           </button>
         `;
       } else if (editingShopMode) {
@@ -2995,18 +3030,28 @@
         return;
       }
 
-      listEl.innerHTML = groups.map(({ category, items }) => `
-        <button type="button" data-quick-open-coupon-cat="${escapeHtml(category)}" class="w-full p-2.5 rounded-2xl bg-amber-50/60 hover:bg-amber-100/70 border border-amber-200 flex items-center justify-between gap-3 text-left transition active:scale-[0.99]">
-          <div class="flex items-center gap-3 min-w-0">
-            <img src="${items[0].imageDataUrl}" alt="${escapeHtml(category)}" class="w-12 h-12 rounded-xl object-cover border border-amber-200 bg-white shrink-0" />
-            <div class="min-w-0">
-              <div class="text-sm font-bold text-slate-800 truncate">${escapeHtml(category)}</div>
-              <div class="text-[11px] text-amber-800 font-semibold mt-0.5">${items.length} 張優惠券・點此立即開啟</div>
+      listEl.innerHTML = groups.map(({ category, items }) => {
+        const first = items[0];
+        const isSingleLink = items.length === 1 && first.type === 'link';
+        const thumbHtml = first.type === 'link'
+          ? '<div class="w-12 h-12 rounded-xl bg-amber-100 border border-amber-200 text-amber-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-link"></i></div>'
+          : `<img src="${first.imageDataUrl}" alt="${escapeHtml(category)}" class="w-12 h-12 rounded-xl object-cover border border-amber-200 bg-white shrink-0" />`;
+        const subText = isSingleLink
+          ? '電子優惠券連結・點此直接開啟網頁'
+          : `${items.length} 筆優惠券・點此立即開啟`;
+        return `
+          <button type="button" data-quick-open-coupon-cat="${escapeHtml(category)}" class="w-full p-2.5 rounded-2xl bg-amber-50/60 hover:bg-amber-100/70 border border-amber-200 flex items-center justify-between gap-3 text-left transition active:scale-[0.99]">
+            <div class="flex items-center gap-3 min-w-0">
+              ${thumbHtml}
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-slate-800 truncate">${escapeHtml(category)}</div>
+                <div class="text-[11px] text-amber-800 font-semibold mt-0.5">${subText}</div>
+              </div>
             </div>
-          </div>
-          <i class="fa-solid fa-chevron-right text-amber-500 text-xs shrink-0 pr-1"></i>
-        </button>
-      `).join('');
+            <i class="fa-solid ${isSingleLink ? 'fa-arrow-up-right-from-square' : 'fa-chevron-right'} text-amber-500 text-xs shrink-0 pr-1"></i>
+          </button>
+        `;
+      }).join('');
     }
 
     function openQuickCouponsModal() {
@@ -3064,26 +3109,51 @@
 
       const listEl = document.getElementById('coupons-item-list');
       if (!items.length) {
-        listEl.innerHTML = '<div class="text-center text-slate-400 text-xs py-8 bg-slate-50 rounded-xl border border-dashed border-slate-200">尚未上傳此商店的優惠券，點上方按鈕即可從相簿選擇圖片</div>';
+        listEl.innerHTML = '<div class="text-center text-slate-400 text-xs py-8 bg-slate-50 rounded-xl border border-dashed border-slate-200">尚未新增此商店的優惠券，可於上方上傳圖片或貼上官方領券連結</div>';
         return;
       }
 
-      listEl.innerHTML = items.map((c, idx) => `
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden">
-          <button type="button" data-view-coupon-idx="${idx}" class="w-full block bg-white p-2 border-b border-slate-100">
-            <img src="${c.imageDataUrl}" alt="${escapeHtml(c.title || catName)}" class="w-full max-h-48 object-contain rounded-lg mx-auto" />
-          </button>
-          <div class="px-3 py-2 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(c.title || `${catName} 優惠券 #${idx + 1}`)}</div>
-              <div class="text-[10px] text-slate-400">點圖片可全螢幕檢視給店員掃碼</div>
+      listEl.innerHTML = items.map((c, idx) => {
+        if (c.type === 'link') {
+          return `
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-link text-sm"></i>
+                  </span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-slate-800 break-words">${escapeHtml(c.title || `${catName} 優惠券連結 #${idx + 1}`)}</div>
+                    <div class="text-[10px] text-slate-400 truncate font-mono mt-0.5">${escapeHtml(c.url)}</div>
+                  </div>
+                </div>
+                <button type="button" data-delete-coupon-id="${escapeHtml(c.id)}" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-2.5 py-1.5 rounded-lg shrink-0 transition">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+              <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 px-3 rounded-xl text-xs transition">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>開啟優惠券連結
+              </a>
             </div>
-            <button type="button" data-delete-coupon-id="${escapeHtml(c.id)}" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-2.5 py-1.5 rounded-lg shrink-0 transition">
-              <i class="fa-solid fa-trash-can mr-1"></i>刪除
+          `;
+        }
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden">
+            <button type="button" data-view-coupon-idx="${idx}" class="w-full block bg-white p-2 border-b border-slate-100">
+              <img src="${c.imageDataUrl}" alt="${escapeHtml(c.title || catName)}" class="w-full max-h-48 object-contain rounded-lg mx-auto" />
             </button>
+            <div class="px-3 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(c.title || `${catName} 優惠券 #${idx + 1}`)}</div>
+                <div class="text-[10px] text-slate-400">點圖片可全螢幕檢視給店員掃碼</div>
+              </div>
+              <button type="button" data-delete-coupon-id="${escapeHtml(c.id)}" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-2.5 py-1.5 rounded-lg shrink-0 transition">
+                <i class="fa-solid fa-trash-can mr-1"></i>刪除
+              </button>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function openCouponsManager(initialCategory = null) {
@@ -3152,9 +3222,11 @@
             : fallbackName;
 
           await setDoc(doc(db, 'trips', TRIP_ID, 'coupons', id), {
+            type: 'image',
             category: activeCouponCategory,
             title,
             imageDataUrl: dataUrl,
+            url: '',
             createdAt: new Date().toISOString()
           });
           successCount++;
@@ -3166,6 +3238,37 @@
         alert('上傳優惠券失敗：' + (err?.message || '請稍後再試'));
       } finally {
         btnText.textContent = origText;
+      }
+    }
+
+    async function handleAddCouponLink() {
+      if (!activeCouponCategory || !db || !isAuthorized) return;
+      const urlInput = document.getElementById('coupon-link-url');
+      const titleInput = document.getElementById('coupon-upload-title');
+      const rawUrl = urlInput.value.trim();
+      const validUrl = safeUrl(rawUrl);
+      if (!validUrl) {
+        alert('請輸入以 https:// 或 http:// 開頭的有效優惠券網址');
+        return;
+      }
+
+      const title = titleInput.value.trim() || `${activeCouponCategory} 電子優惠券`;
+      const id = `cpn_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      try {
+        await setDoc(doc(db, 'trips', TRIP_ID, 'coupons', id), {
+          type: 'link',
+          category: activeCouponCategory,
+          title,
+          imageDataUrl: '',
+          url: validUrl,
+          createdAt: new Date().toISOString()
+        });
+        urlInput.value = '';
+        titleInput.value = '';
+        showToast('已新增優惠券連結並同步雲端');
+      } catch (err) {
+        console.error('新增優惠券連結失敗：', err);
+        alert('新增失敗，請稍後再試');
       }
     }
 
@@ -3191,7 +3294,12 @@
     function openCouponViewer(catName, startIndex = 0) {
       const items = getCouponsForCategory(catName);
       if (!items.length) {
-        showToast(`「${catName}」尚未上傳優惠券`);
+        showToast(`「${catName}」尚未新增優惠券`);
+        return;
+      }
+      // 若該商店只有 1 筆且為連結型優惠券，直接開啟該網頁連結
+      if (items.length === 1 && items[0].type === 'link' && safeUrl(items[0].url)) {
+        window.open(items[0].url, '_blank', 'noopener,noreferrer');
         return;
       }
       viewerMode = 'coupon';
@@ -3255,7 +3363,23 @@
         if (manageBtn) manageBtn.classList.remove('hidden');
       }
       document.getElementById('viewer-coupon-index').textContent = `${viewerCouponIndex + 1} / ${items.length}`;
-      document.getElementById('viewer-coupon-img').src = cur.imageDataUrl;
+
+      const imgEl = document.getElementById('viewer-coupon-img');
+      const linkCardEl = document.getElementById('viewer-coupon-link-card');
+      const isLinkItem = viewerMode === 'coupon' && cur.type === 'link' && Boolean(safeUrl(cur.url));
+
+      if (isLinkItem) {
+        imgEl.classList.add('hidden');
+        imgEl.src = '';
+        linkCardEl.classList.remove('hidden');
+        document.getElementById('viewer-link-card-title').textContent = cur.title || `${viewerCouponCategory} 電子優惠券`;
+        document.getElementById('viewer-link-card-url').textContent = cur.url;
+        document.getElementById('viewer-link-card-btn').href = cur.url;
+      } else {
+        linkCardEl.classList.add('hidden');
+        imgEl.classList.remove('hidden');
+        imgEl.src = cur.imageDataUrl;
+      }
 
       const navRow = document.getElementById('viewer-nav-row');
       const thumbsRow = document.getElementById('viewer-thumbs');
@@ -3273,7 +3397,7 @@
 
       if (hintEl) {
         hintEl.textContent = hasMultiple
-          ? '左右滑動或點上方編號可快速切換每位家人票券'
+          ? '左右滑動或點上方編號可快速切換票券／連結'
           : '可將螢幕調亮方便工作人員掃描條碼';
       }
 
@@ -3281,23 +3405,29 @@
         pillsRow.innerHTML = items.map((c, idx) => {
           const active = idx === viewerCouponIndex;
           const shortTitle = c.title || `第 ${idx + 1} 張`;
+          const iconHtml = c.type === 'link' ? '<i class="fa-solid fa-link text-[10px] mr-1"></i>' : '';
           return `
             <button type="button" data-viewer-thumb="${idx}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
               active
                 ? 'bg-amber-400 text-slate-950 shadow-md'
                 : 'bg-white/15 hover:bg-white/25 text-white/90'
             }">
-              <span class="font-mono mr-1">${idx + 1}.</span>${escapeHtml(shortTitle)}
+              <span class="font-mono mr-1">${idx + 1}.</span>${iconHtml}${escapeHtml(shortTitle)}
             </button>
           `;
         }).join('');
 
-        thumbsRow.innerHTML = items.map((c, idx) => `
-          <button type="button" data-viewer-thumb="${idx}" class="relative w-14 h-14 rounded-lg overflow-hidden bg-white p-0.5 shrink-0 border-2 transition ${idx === viewerCouponIndex ? 'border-amber-400 scale-105' : 'border-transparent opacity-60'}">
-            <img src="${c.imageDataUrl}" alt="" class="w-full h-full object-cover rounded" />
-            <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full ${idx === viewerCouponIndex ? 'bg-amber-500 text-slate-950' : 'bg-slate-900/75 text-white'} text-[9px] font-mono font-bold flex items-center justify-center">${idx + 1}</span>
-          </button>
-        `).join('');
+        thumbsRow.innerHTML = items.map((c, idx) => {
+          const thumbContent = c.type === 'link'
+            ? '<div class="w-full h-full rounded bg-sky-100 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-link text-sm"></i></div>'
+            : `<img src="${c.imageDataUrl}" alt="" class="w-full h-full object-cover rounded" />`;
+          return `
+            <button type="button" data-viewer-thumb="${idx}" class="relative w-14 h-14 rounded-lg overflow-hidden bg-white p-0.5 shrink-0 border-2 transition ${idx === viewerCouponIndex ? 'border-amber-400 scale-105' : 'border-transparent opacity-60'}">
+              ${thumbContent}
+              <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full ${idx === viewerCouponIndex ? 'bg-amber-500 text-slate-950' : 'bg-slate-900/75 text-white'} text-[9px] font-mono font-bold flex items-center justify-center">${idx + 1}</span>
+            </button>
+          `;
+        }).join('');
       }
     }
 
@@ -4828,6 +4958,7 @@
       }
     });
     document.getElementById('input-coupon-upload').addEventListener('change', handleCouponImageUpload);
+    document.getElementById('btn-coupon-add-link').addEventListener('click', handleAddCouponLink);
     document.getElementById('coupons-item-list').addEventListener('click', (e) => {
       const delBtn = e.target.closest('[data-delete-coupon-id]');
       if (delBtn) {
