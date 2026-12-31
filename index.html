@@ -739,6 +739,12 @@
           <button type="button" id="btn-coupon-add-cat" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2 rounded-xl text-sm shrink-0 transition">新增</button>
         </div>
 
+        <label class="w-full inline-flex items-center justify-center gap-2 bg-amber-50 hover:bg-amber-100 border border-dashed border-amber-300 text-amber-800 font-bold py-2 px-3 rounded-xl text-xs cursor-pointer transition">
+          <i class="fa-solid fa-file-import"></i>
+          <span>批次匯入優惠券包 (JSON)</span>
+          <input id="input-import-coupons-json" type="file" accept=".json" class="hidden" />
+        </label>
+
         <div id="coupons-category-list" class="space-y-2"></div>
       </div>
 
@@ -4652,6 +4658,37 @@
               : (typeof parsed.fxRate === 'number' ? parsed.fxRate : 0.215);
             tasks.push(saveSection('expenses', { fxRate, members, items }));
           }
+          if (Array.isArray(parsed.coupons) && parsed.coupons.length && db && isAuthorized) {
+            let nextCats = [...(appState.shoppingCategories || [])];
+            let catsChanged = false;
+            const nowBase = Date.now();
+            parsed.coupons.forEach((c, idx) => {
+              const cat = String(c?.category || '').trim();
+              const url = safeUrl(c?.url || '');
+              const img = String(c?.imageDataUrl || '');
+              if (!cat || (!url && !img)) return;
+              if (!nextCats.some(x => x.toLowerCase() === cat.toLowerCase())) {
+                nextCats.push(cat);
+                catsChanged = true;
+              }
+              const type = c.type === 'link' || (!img && url) ? 'link' : 'image';
+              const id = String(c.id || `cpn_imp_${nowBase}_${idx}`);
+              tasks.push(
+                setDoc(doc(db, 'trips', TRIP_ID, 'coupons', id), {
+                  type,
+                  category: cat,
+                  title: String(c.title || `${cat} 優惠券`).trim(),
+                  imageDataUrl: type === 'image' ? img : '',
+                  url: type === 'link' ? url : '',
+                  createdAt: String(c.createdAt || new Date(nowBase + idx).toISOString())
+                }, { merge: true })
+              );
+            });
+            if (catsChanged) {
+              appState.shoppingCategories = nextCats;
+              tasks.push(saveShoppingState());
+            }
+          }
 
           if (!tasks.length) {
             alert('檔案內未包含可匯入的行程或憑證欄位');
@@ -4941,6 +4978,7 @@
       if (e.target.id === 'modal-coupons') closeCouponsManager();
     });
     document.getElementById('btn-coupon-add-cat').addEventListener('click', addCategoryFromCouponsManager);
+    document.getElementById('input-import-coupons-json').addEventListener('change', handleImportJsonFile);
     document.getElementById('btn-coupons-back').addEventListener('click', () => {
       activeCouponCategory = null;
       renderCouponsUI();
