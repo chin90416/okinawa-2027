@@ -1,4 +1,4 @@
-const CACHE_NAME = 'okinawa-pwa-v4';
+const CACHE_NAME = 'okinawa-pwa-v5';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
