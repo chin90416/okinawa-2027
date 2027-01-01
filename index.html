@@ -372,6 +372,18 @@
           </div>
         </div>
 
+        <!-- 各分類支出統計分析卡片（交通 / 購物 / 用餐 / 景點） -->
+        <div class="card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <h2 class="text-sm font-bold text-sky-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-chart-pie text-sky-500"></i>各分類支出統計分析
+            </h2>
+            <button type="button" id="btn-reset-exp-cat-filter" class="hidden text-[11px] font-bold text-sky-600 bg-sky-50 hover:bg-sky-100 px-2.5 py-0.5 rounded-full transition">顯示全部</button>
+            <span id="exp-analytics-hint" class="text-[11px] text-slate-400">點分類可篩選明細</span>
+          </div>
+          <div id="expense-category-analytics" class="space-y-3"></div>
+        </div>
+
         <!-- 分帳結算總覽卡片 -->
         <div class="card p-4 space-y-3">
           <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
@@ -397,10 +409,11 @@
 
         <!-- 消費紀錄列表 -->
         <div class="card p-4">
-          <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-100">
+          <div class="flex justify-between items-center mb-2.5 pb-2 border-b border-slate-100">
             <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-receipt text-sky-500 mr-1.5"></i>消費明細</h3>
-            <span class="text-[11px] text-slate-400">點上方 + 換算或新增</span>
+            <span id="expense-list-filter-summary" class="text-[11px] text-slate-400">點上方 + 換算或新增</span>
           </div>
+          <div id="expense-cat-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-3 pb-0.5"></div>
           <div id="expense-list" class="space-y-2.5 text-sm"></div>
         </div>
       </section>
@@ -596,6 +609,29 @@
         <button type="button" data-quick-jpy="5000" class="btn-quick-jpy shrink-0 text-[11px] font-mono font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">+¥5,000</button>
         <button type="button" data-quick-jpy="10000" class="btn-quick-jpy shrink-0 text-[11px] font-mono font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">+¥10,000</button>
         <button type="button" id="btn-clear-calc" class="shrink-0 text-[11px] font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 px-2.5 py-1 rounded-lg ml-auto">清除</button>
+      </div>
+
+      <!-- 消費分類（四大項：交通 / 購物 / 用餐 / 景點） -->
+      <div>
+        <div class="text-xs font-semibold text-slate-600 mb-1.5"><i class="fa-solid fa-tags text-sky-500 mr-1"></i>消費分類</div>
+        <div id="exp-cat-picker" class="grid grid-cols-4 gap-1.5">
+          <button type="button" data-pick-exp-cat="transport" class="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border-2 text-xs font-bold transition">
+            <i class="fa-solid fa-car-side text-sm"></i>
+            <span>交通</span>
+          </button>
+          <button type="button" data-pick-exp-cat="shopping" class="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border-2 text-xs font-bold transition">
+            <i class="fa-solid fa-bag-shopping text-sm"></i>
+            <span>購物</span>
+          </button>
+          <button type="button" data-pick-exp-cat="food" class="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border-2 text-xs font-bold transition">
+            <i class="fa-solid fa-utensils text-sm"></i>
+            <span>用餐</span>
+          </button>
+          <button type="button" data-pick-exp-cat="spot" class="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border-2 text-xs font-bold transition">
+            <i class="fa-solid fa-camera text-sm"></i>
+            <span>景點</span>
+          </button>
+        </div>
       </div>
 
       <!-- 消費備註 -->
@@ -1324,6 +1360,8 @@
     let viewerTicketLabel = '';
     let viewerCouponIndex = 0;
     let currentSplitMode = 'equal';
+    let expenseCategoryFilter = 'all'; // 'all' | 'transport' | 'shopping' | 'food' | 'spot'
+    let editingExpenseCategory = 'food';
     let memberAutoRegistered = false;
     let firebaseApp = null;
     let auth = null;
@@ -5343,6 +5381,138 @@
       }
     }
 
+    // --- 記帳四大分類（交通 / 購物 / 用餐 / 景點）專屬配色與支出統計 ---
+    const EXPENSE_CATEGORY_ORDER = ['transport', 'shopping', 'food', 'spot'];
+    const EXPENSE_CATEGORY_META = {
+      transport: {
+        key: 'transport',
+        label: '交通',
+        icon: 'fa-solid fa-car-side',
+        hex: '#8b5cf6',
+        dotClass: 'bg-violet-500',
+        barClass: 'bg-violet-500',
+        cardBorderClass: 'border-l-4 border-l-violet-500',
+        badgeClass: 'bg-violet-100 text-violet-800 border border-violet-200/80',
+        activeRowClass: 'bg-violet-50/90 border-violet-300 ring-1 ring-violet-300',
+        idleRowClass: 'bg-slate-50/80 border-slate-100 hover:bg-violet-50/40 hover:border-violet-200',
+        filterActiveClass: 'bg-violet-600 text-white border-violet-600 shadow-sm',
+        filterIdleClass: 'bg-white text-violet-700 border-violet-200 hover:bg-violet-50',
+        pickActiveClass: 'bg-violet-600 text-white border-violet-600 shadow-sm',
+        pickIdleClass: 'bg-white text-violet-700 border-violet-200 hover:bg-violet-50'
+      },
+      shopping: {
+        key: 'shopping',
+        label: '購物',
+        icon: 'fa-solid fa-bag-shopping',
+        hex: '#ec4899',
+        dotClass: 'bg-pink-500',
+        barClass: 'bg-pink-500',
+        cardBorderClass: 'border-l-4 border-l-pink-500',
+        badgeClass: 'bg-pink-100 text-pink-800 border border-pink-200/80',
+        activeRowClass: 'bg-pink-50/90 border-pink-300 ring-1 ring-pink-300',
+        idleRowClass: 'bg-slate-50/80 border-slate-100 hover:bg-pink-50/40 hover:border-pink-200',
+        filterActiveClass: 'bg-pink-500 text-white border-pink-500 shadow-sm',
+        filterIdleClass: 'bg-white text-pink-700 border-pink-200 hover:bg-pink-50',
+        pickActiveClass: 'bg-pink-500 text-white border-pink-500 shadow-sm',
+        pickIdleClass: 'bg-white text-pink-700 border-pink-200 hover:bg-pink-50'
+      },
+      food: {
+        key: 'food',
+        label: '用餐',
+        icon: 'fa-solid fa-utensils',
+        hex: '#f97316',
+        dotClass: 'bg-orange-500',
+        barClass: 'bg-orange-500',
+        cardBorderClass: 'border-l-4 border-l-orange-500',
+        badgeClass: 'bg-orange-100 text-orange-800 border border-orange-200/80',
+        activeRowClass: 'bg-orange-50/90 border-orange-300 ring-1 ring-orange-300',
+        idleRowClass: 'bg-slate-50/80 border-slate-100 hover:bg-orange-50/40 hover:border-orange-200',
+        filterActiveClass: 'bg-orange-500 text-white border-orange-500 shadow-sm',
+        filterIdleClass: 'bg-white text-orange-700 border-orange-200 hover:bg-orange-50',
+        pickActiveClass: 'bg-orange-500 text-white border-orange-500 shadow-sm',
+        pickIdleClass: 'bg-white text-orange-700 border-orange-200 hover:bg-orange-50'
+      },
+      spot: {
+        key: 'spot',
+        label: '景點',
+        icon: 'fa-solid fa-camera',
+        hex: '#0ea5e9',
+        dotClass: 'bg-sky-500',
+        barClass: 'bg-sky-500',
+        cardBorderClass: 'border-l-4 border-l-sky-500',
+        badgeClass: 'bg-sky-100 text-sky-800 border border-sky-200/80',
+        activeRowClass: 'bg-sky-50/90 border-sky-300 ring-1 ring-sky-300',
+        idleRowClass: 'bg-slate-50/80 border-slate-100 hover:bg-sky-50/40 hover:border-sky-200',
+        filterActiveClass: 'bg-sky-600 text-white border-sky-600 shadow-sm',
+        filterIdleClass: 'bg-white text-sky-700 border-sky-200 hover:bg-sky-50',
+        pickActiveClass: 'bg-sky-600 text-white border-sky-600 shadow-sm',
+        pickIdleClass: 'bg-white text-sky-700 border-sky-200 hover:bg-sky-50'
+      }
+    };
+
+    function normalizeExpenseCategory(raw) {
+      const val = String(raw || '').trim().toLowerCase();
+      if (!val) return '';
+      if (val === 'transport' || val === '交通') return 'transport';
+      if (val === 'shopping' || val === '購物' || val === '採買') return 'shopping';
+      if (val === 'food' || val === '用餐' || val === '餐飲' || val === '美食') return 'food';
+      if (val === 'spot' || val === '景點' || val === '觀光' || val === '門票') return 'spot';
+      return '';
+    }
+
+    function resolveExpenseCategory(item) {
+      const explicit = normalizeExpenseCategory(item?.category);
+      if (explicit) return explicit;
+      const text = String(item?.note || '');
+      if (/租車|加油|油錢|停車|etc|過路|機票|單軌|電車|計程車|接駁|ots|飯店|住宿|hotel/i.test(text)) {
+        return 'transport';
+      }
+      if (/門票|水族館|動物園|公園|御守|神社|寺|入場|體驗|小火車|門票|票券/i.test(text)) {
+        return 'spot';
+      }
+      if (/好市多|costco|藥妝|伴手禮|超市|草莓|唐吉|零食|紀念品|購物|買|衣服|大國|西松屋|uniqlo|mall|outlet|商場/i.test(text)) {
+        return 'shopping';
+      }
+      return 'food';
+    }
+
+    function updateExpenseModalCategoryUI() {
+      const key = normalizeExpenseCategory(editingExpenseCategory) || 'food';
+      editingExpenseCategory = key;
+      document.querySelectorAll('#exp-cat-picker [data-pick-exp-cat]').forEach(btn => {
+        const k = btn.dataset.pickExpCat;
+        const m = EXPENSE_CATEGORY_META[k];
+        if (!m) return;
+        const active = k === key;
+        btn.className = `flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border-2 text-xs font-bold transition ${active ? m.pickActiveClass : m.pickIdleClass}`;
+      });
+    }
+
+    function computeExpenseCategoryStats(rate) {
+      const statsMap = {};
+      EXPENSE_CATEGORY_ORDER.forEach(k => {
+        statsMap[k] = { key: k, jpy: 0, twd: 0, count: 0, pct: 0 };
+      });
+      let sumJpy = 0;
+      let sumTwd = 0;
+      (appState.expenses.items || []).forEach(item => {
+        const k = resolveExpenseCategory(item);
+        const j = Number(item.jpy) || 0;
+        const t = Math.round(j * rate);
+        statsMap[k].jpy += j;
+        statsMap[k].twd += t;
+        statsMap[k].count += 1;
+        sumJpy += j;
+        sumTwd += t;
+      });
+      const list = EXPENSE_CATEGORY_ORDER.map(k => {
+        const s = statsMap[k];
+        s.pct = sumTwd > 0 ? (s.twd / sumTwd) * 100 : 0;
+        return s;
+      });
+      return { list, statsMap, sumJpy, sumTwd };
+    }
+
     function openExpenseModal(editIdx = null) {
       editingExpenseIdx = typeof editIdx === 'number' ? editIdx : null;
       const rate = appState.expenses.fxRate || 0.215;
@@ -5358,6 +5528,7 @@
         document.getElementById('calc-twd').value = jpy ? Math.round(jpy * rate) : '';
         document.getElementById('exp-note').value = item.note || '';
         document.getElementById('exp-datetime').value = dt.spentAt;
+        editingExpenseCategory = resolveExpenseCategory(item);
 
         const mode = item.splitMode || 'equal';
         const target = mode === 'for_other' && Array.isArray(item.splitBetween) ? item.splitBetween[0] : '';
@@ -5370,10 +5541,12 @@
         document.getElementById('calc-twd').value = '';
         document.getElementById('exp-note').value = '';
         document.getElementById('exp-datetime').value = toLocalDateTimeInputValue(new Date());
+        editingExpenseCategory = expenseCategoryFilter !== 'all' ? expenseCategoryFilter : 'food';
         populateExpenseModalMembers(getMyMemberId(), null, '');
         setSplitModeUI('equal');
       }
 
+      updateExpenseModalCategoryUI();
       const modal = document.getElementById('modal-expense');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -5399,7 +5572,9 @@
         return;
       }
 
-      const note = document.getElementById('exp-note').value.trim() || '一般消費';
+      const category = normalizeExpenseCategory(editingExpenseCategory) || 'food';
+      const catLabel = EXPENSE_CATEGORY_META[category]?.label || '消費';
+      const note = document.getElementById('exp-note').value.trim() || `${catLabel}消費`;
       const spentAt = document.getElementById('exp-datetime').value || toLocalDateTimeInputValue(new Date());
       const readableDate = formatReadableDateTime(spentAt);
       const paidBy = normalizeMemberId(document.getElementById('exp-paid-by').value) || getMyMemberId();
@@ -5419,6 +5594,7 @@
         const old = nextItems[editingExpenseIdx];
         nextItems[editingExpenseIdx] = {
           ...old,
+          category,
           jpy,
           note,
           spentAt,
@@ -5431,6 +5607,7 @@
       } else {
         nextItems.unshift({
           id: Date.now(),
+          category,
           jpy,
           note,
           spentAt,
@@ -5612,6 +5789,169 @@
       return { modeLabel, modeClass, myImpactHtml };
     }
 
+    function renderExpenseCategoryAnalytics(rate) {
+      const box = document.getElementById('expense-category-analytics');
+      const resetBtn = document.getElementById('btn-reset-exp-cat-filter');
+      const hintEl = document.getElementById('exp-analytics-hint');
+      const filterBar = document.getElementById('expense-cat-filter-bar');
+      const summaryEl = document.getElementById('expense-list-filter-summary');
+      if (!box) return;
+
+      const { list, statsMap, sumTwd } = computeExpenseCategoryStats(rate);
+      const isFiltered = expenseCategoryFilter !== 'all';
+      if (resetBtn) resetBtn.classList.toggle('hidden', !isFiltered);
+      if (hintEl) hintEl.classList.toggle('hidden', isFiltered);
+
+      // 繪製純 SVG 圓環圖（Donut Chart）
+      const radius = 40;
+      const circumference = 2 * Math.PI * radius;
+      let offsetAcc = 0;
+      const segmentsHtml = sumTwd > 0
+        ? list.filter(s => s.twd > 0).map(s => {
+            const meta = EXPENSE_CATEGORY_META[s.key];
+            const segLen = (s.twd / sumTwd) * circumference;
+            const dashOffset = -offsetAcc;
+            offsetAcc += segLen;
+            const dimmed = isFiltered && expenseCategoryFilter !== s.key;
+            return `<circle cx="52" cy="52" r="${radius}" fill="none" stroke="${meta.hex}" stroke-width="${dimmed ? 11 : 14}" stroke-dasharray="${segLen.toFixed(2)} ${(circumference - segLen).toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}" stroke-linecap="butt" opacity="${dimmed ? '0.28' : '1'}" class="transition-all duration-300" />`;
+          }).join('')
+        : '';
+
+      // 圓環中央摘要（若篩選中顯示該分類，否則顯示支出最高分類）
+      let centerLabel = '尚無支出';
+      let centerValue = '0%';
+      let centerColor = 'text-slate-400';
+      if (sumTwd > 0) {
+        let targetStat = null;
+        if (isFiltered && statsMap[expenseCategoryFilter]) {
+          targetStat = statsMap[expenseCategoryFilter];
+        } else {
+          targetStat = [...list].sort((a, b) => b.twd - a.twd)[0];
+        }
+        if (targetStat) {
+          const meta = EXPENSE_CATEGORY_META[targetStat.key];
+          centerLabel = isFiltered ? meta.label : `最高・${meta.label}`;
+          centerValue = `${Math.round(targetStat.pct)}%`;
+          centerColor = 'text-slate-900';
+        }
+      }
+
+      // 堆疊總覽橫條
+      const stackedBarHtml = sumTwd > 0
+        ? `<div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden flex gap-[1px]">
+             ${list.filter(s => s.twd > 0).map(s => {
+               const meta = EXPENSE_CATEGORY_META[s.key];
+               const dimmed = isFiltered && expenseCategoryFilter !== s.key;
+               return `<div style="width: ${s.pct.toFixed(2)}%; background-color: ${meta.hex};" class="h-full transition-all duration-300 ${dimmed ? 'opacity-25' : ''}" title="${meta.label} ${s.pct.toFixed(1)}%"></div>`;
+             }).join('')}
+           </div>`
+        : '<div class="w-full h-2 rounded-full bg-slate-100"></div>';
+
+      // 四大分類明細統計列（可點擊篩選）
+      const rowsHtml = list.map(s => {
+        const meta = EXPENSE_CATEGORY_META[s.key];
+        const active = expenseCategoryFilter === s.key;
+        const pctStr = sumTwd > 0 ? `${s.pct.toFixed(1)}%` : '0%';
+        const barWidth = sumTwd > 0 ? Math.max(s.twd > 0 ? 3 : 0, s.pct) : 0;
+        return `
+          <button type="button" data-filter-exp-cat="${s.key}" class="w-full text-left rounded-xl p-2 border transition space-y-1 ${active ? meta.activeRowClass : meta.idleRowClass}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0 ${meta.dotClass}"></span>
+                <i class="${meta.icon} text-[11px] text-slate-600 shrink-0"></i>
+                <span class="text-xs font-bold text-slate-800">${meta.label}</span>
+                <span class="text-[10px] font-mono text-slate-400">(${s.count}筆)</span>
+              </div>
+              <div class="text-right shrink-0 flex items-baseline gap-1.5">
+                <span class="text-xs font-extrabold font-mono text-slate-900">NT$ ${s.twd.toLocaleString()}</span>
+                <span class="text-[10px] font-mono font-bold text-slate-500 w-10 text-right">${pctStr}</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex-1 h-1.5 rounded-full bg-slate-200/70 overflow-hidden">
+                <div class="h-full rounded-full ${meta.barClass} transition-all duration-300" style="width: ${barWidth.toFixed(1)}%"></div>
+              </div>
+              <span class="text-[10px] font-mono text-slate-400 shrink-0">¥${s.jpy.toLocaleString()}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="flex items-center gap-3.5">
+          <!-- 左側圓環占比圖 -->
+          <div class="relative w-[104px] h-[104px] shrink-0">
+            <svg viewBox="0 0 104 104" class="w-full h-full -rotate-90" aria-label="各分類支出占比圖">
+              <circle cx="52" cy="52" r="${radius}" fill="none" stroke="#e2e8f0" stroke-width="12" />
+              ${segmentsHtml}
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-2 pointer-events-none">
+              <div class="text-[10px] font-bold text-slate-500 leading-tight truncate max-w-[74px]">${escapeHtml(centerLabel)}</div>
+              <div class="text-base font-extrabold font-mono leading-tight mt-0.5 ${centerColor}">${escapeHtml(centerValue)}</div>
+            </div>
+          </div>
+          <!-- 右側快速總覽（最高與次高摘要或提示） -->
+          <div class="flex-1 min-w-0 space-y-2">
+            <div class="text-[11px] font-semibold text-slate-500">
+              ${sumTwd > 0 ? '支出分布比例（台幣為主・日幣為輔）' : '開始記帳後將自動統計各分類支出占比'}
+            </div>
+            ${stackedBarHtml}
+            <div class="grid grid-cols-2 gap-1.5">
+              ${list.map(s => {
+                const meta = EXPENSE_CATEGORY_META[s.key];
+                const pctInt = sumTwd > 0 ? Math.round(s.pct) : 0;
+                return `
+                  <div class="flex items-center justify-between text-[11px] bg-slate-50 rounded-lg px-2 py-1 border border-slate-100">
+                    <span class="flex items-center gap-1 font-bold text-slate-700"><span class="w-2 h-2 rounded-full ${meta.dotClass}"></span>${meta.label}</span>
+                    <span class="font-mono font-bold text-slate-600">${pctInt}%</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="space-y-1.5 pt-1">
+          ${rowsHtml}
+        </div>
+      `;
+
+      // 同步渲染消費明細上方篩選膠囊列
+      if (filterBar) {
+        const totalCount = (appState.expenses.items || []).length;
+        const allBtn = `
+          <button type="button" data-filter-exp-cat="all" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${!isFiltered ? 'bg-slate-800 text-white border-slate-800 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+            <span>全部</span>
+            <span class="text-[10px] font-mono opacity-80">${totalCount}</span>
+          </button>
+        `;
+        const catBtns = list.map(s => {
+          const meta = EXPENSE_CATEGORY_META[s.key];
+          const active = expenseCategoryFilter === s.key;
+          return `
+            <button type="button" data-filter-exp-cat="${s.key}" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${active ? meta.filterActiveClass : meta.filterIdleClass} ${s.count === 0 && !active ? 'opacity-65' : ''}">
+              <span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-white' : meta.dotClass}"></span>
+              <i class="${meta.icon} text-[10px]"></i>
+              <span>${meta.label}</span>
+              ${s.count > 0 ? `<span class="text-[10px] font-mono opacity-80">${s.count}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+        filterBar.innerHTML = allBtn + catBtns;
+      }
+
+      if (summaryEl) {
+        if (isFiltered && statsMap[expenseCategoryFilter]) {
+          const st = statsMap[expenseCategoryFilter];
+          const m = EXPENSE_CATEGORY_META[expenseCategoryFilter];
+          summaryEl.textContent = `${m.label} ${st.count} 筆・NT$ ${st.twd.toLocaleString()}`;
+          summaryEl.className = 'text-[11px] font-bold text-sky-700 font-mono';
+        } else {
+          summaryEl.textContent = '點上方 + 換算或新增';
+          summaryEl.className = 'text-[11px] text-slate-400';
+        }
+      }
+    }
+
     function renderExpenses() {
       const { totalJpy, totalTwd, memberStats, transfers, unsplitCount, rate } = computeSettlement();
       const myId = getMyMemberId();
@@ -5622,6 +5962,9 @@
       document.getElementById('rate-display').textContent = String(rate);
       updateFxRatePreviewText(rate);
       document.getElementById('expense-count-badge').textContent = `${appState.expenses.items.length} 筆`;
+
+      // 1.5 各分類支出統計分析（交通 / 購物 / 用餐 / 景點）
+      renderExpenseCategoryAnalytics(rate);
 
       // 2. 置頂個人視角分帳摘要條
       const banner = document.getElementById('my-balance-banner');
@@ -5727,7 +6070,7 @@
         `;
       }).join('');
 
-      // 5. 消費明細列表（依日期分組 + 依時間由新到舊排序，台幣大深色、日幣小淺色）
+      // 5. 消費明細列表（依日期分組 + 依時間由新到舊排序 + 支援四大分類篩選與色標）
       const container = document.getElementById('expense-list');
       if (!appState.expenses.items.length) {
         container.innerHTML = '<div class="text-center text-slate-400 text-xs py-8">尚無消費紀錄，點上方「+」即可換算匯率或新增記帳</div>';
@@ -5735,13 +6078,28 @@
       }
 
       const grouped = new Map();
+      let visibleCount = 0;
       appState.expenses.items.forEach((e, origIdx) => {
+        const catKey = resolveExpenseCategory(e);
+        if (expenseCategoryFilter !== 'all' && catKey !== expenseCategoryFilter) return;
+        visibleCount += 1;
         const dt = parseExpenseDateTime(e);
         if (!grouped.has(dt.dateKey)) {
           grouped.set(dt.dateKey, []);
         }
-        grouped.get(dt.dateKey).push({ item: e, origIdx, dt });
+        grouped.get(dt.dateKey).push({ item: e, origIdx, dt, catKey });
       });
+
+      if (!visibleCount) {
+        const filterMeta = EXPENSE_CATEGORY_META[expenseCategoryFilter];
+        container.innerHTML = `
+          <div class="text-center text-slate-400 text-xs py-8 space-y-2">
+            <div>目前沒有「${escapeHtml(filterMeta?.label || '')}」類別的消費紀錄</div>
+            <button type="button" data-reset-exp-filter="1" class="inline-flex items-center gap-1 text-xs font-bold text-sky-600 bg-sky-50 hover:bg-sky-100 px-3 py-1.5 rounded-full transition">顯示全部消費明細</button>
+          </div>
+        `;
+        return;
+      }
 
       const sortedDateKeys = Array.from(grouped.keys()).sort((a, b) => b.localeCompare(a));
 
@@ -5762,7 +6120,8 @@
 
         const { label: dateHeaderLabel, isToday } = formatDateGroupHeader(dateKey);
 
-        const cardsHtml = entries.map(({ item: e, origIdx, dt }) => {
+        const cardsHtml = entries.map(({ item: e, origIdx, dt, catKey }) => {
+          const catMeta = EXPENSE_CATEGORY_META[catKey] || EXPENSE_CATEGORY_META.food;
           const amountJpy = Number(e.jpy) || 0;
           const amountTwd = Math.round(amountJpy * rate);
           const payerId = normalizeMemberId(e.paidBy);
@@ -5774,11 +6133,14 @@
           const { modeLabel, modeClass, myImpactHtml } = getExpenseSplitBadge(e, amountTwd, myId);
 
           return `
-            <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100 space-y-1.5">
+            <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100 ${catMeta.cardBorderClass} space-y-1.5">
               <div class="flex justify-between items-start gap-2">
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="text-[11px] font-mono font-bold bg-sky-100/80 text-sky-800 px-1.5 py-0.5 rounded shrink-0">${escapeHtml(dt.timeStr)}</span>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${catMeta.badgeClass}">
+                      <i class="${catMeta.icon} text-[9px]"></i>${catMeta.label}
+                    </span>
                     <div class="font-bold text-slate-800 text-sm break-words">${escapeHtml(e.note)}</div>
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
@@ -5829,11 +6191,19 @@
 
     function copySettlementSummary() {
       const { totalJpy, totalTwd, memberStats, transfers, rate } = computeSettlement();
+      const { list: catStats } = computeExpenseCategoryStats(rate);
       const lines = [
         '【2027 沖繩親子自駕 旅遊分帳結算】',
         `總花費：NT$ ${totalTwd.toLocaleString()}（日幣合計 ¥${totalJpy.toLocaleString()}，匯率 ${rate}）`,
-        ''
+        '',
+        '各分類支出統計：'
       ];
+      catStats.forEach(s => {
+        const meta = EXPENSE_CATEGORY_META[s.key];
+        const pctText = totalTwd > 0 ? ` (${s.pct.toFixed(1)}%)` : '';
+        lines.push(`• ${meta.label}：NT$ ${s.twd.toLocaleString()} / ¥${s.jpy.toLocaleString()}${pctText}［${s.count} 筆］`);
+      });
+      lines.push('');
       if (!transfers.length) {
         lines.push('結算結果：目前帳目已結清，無需轉帳！');
       } else {
@@ -6669,6 +7039,11 @@
     });
 
     document.getElementById('expense-list').addEventListener('click', (e) => {
+      if (e.target.closest('[data-reset-exp-filter]')) {
+        expenseCategoryFilter = 'all';
+        renderExpenses();
+        return;
+      }
       const editBtn = e.target.closest('[data-edit-expense]');
       if (editBtn) {
         openExpenseModal(Number(editBtn.dataset.editExpense));
@@ -6676,6 +7051,34 @@
       }
       const delBtn = e.target.closest('[data-delete-expense]');
       if (delBtn) deleteExpense(Number(delBtn.dataset.deleteExpense));
+    });
+
+    // 記帳分類選擇與統計分析點擊篩選事件
+    document.getElementById('exp-cat-picker').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pick-exp-cat]');
+      if (!btn) return;
+      editingExpenseCategory = normalizeExpenseCategory(btn.dataset.pickExpCat) || 'food';
+      updateExpenseModalCategoryUI();
+    });
+    const toggleExpenseCatFilter = (targetKey) => {
+      if (targetKey === 'all') {
+        expenseCategoryFilter = 'all';
+      } else {
+        expenseCategoryFilter = expenseCategoryFilter === targetKey ? 'all' : targetKey;
+      }
+      renderExpenses();
+    };
+    document.getElementById('expense-category-analytics').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-filter-exp-cat]');
+      if (btn) toggleExpenseCatFilter(btn.dataset.filterExpCat);
+    });
+    document.getElementById('expense-cat-filter-bar').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-filter-exp-cat]');
+      if (btn) toggleExpenseCatFilter(btn.dataset.filterExpCat);
+    });
+    document.getElementById('btn-reset-exp-cat-filter').addEventListener('click', () => {
+      expenseCategoryFilter = 'all';
+      renderExpenses();
     });
 
     document.getElementById('fab-add-expense').addEventListener('click', () => openExpenseModal(null));
