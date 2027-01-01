@@ -1,9 +1,10 @@
-const CACHE_NAME = 'okinawa-pwa-v14';
+const CACHE_NAME = 'okinawa-pwa-v15';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './firebase-config.js'
+  './firebase-config.js',
+  './family-icon.png'
 ];
 
 self.addEventListener('install', event => {

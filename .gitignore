@@ -14,3 +14,6 @@ firebase-debug.log*
 # 系統與編輯器暫存檔
 .DS_Store
 Thumbs.db
+
+# 原始未壓縮圖檔（網頁改用最佳化後之 family-icon.png）
+一家人icon.png

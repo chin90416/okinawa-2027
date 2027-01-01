@@ -95,6 +95,78 @@
     .time-wheel-fade-bottom {
       background: linear-gradient(to top, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.55) 60%, rgba(255, 255, 255, 0) 100%);
     }
+    /* 行程左側動態時間軸與進行中項目淺色高亮 */
+    .it-card-active-transport {
+      background-color: #f5f3ff !important;
+      border-color: #a78bfa !important;
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.16) !important;
+    }
+    .it-card-active-food {
+      background-color: #fff7ed !important;
+      border-color: #fb923c !important;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.16) !important;
+    }
+    .it-card-active-shopping {
+      background-color: #fdf2f8 !important;
+      border-color: #f472b6 !important;
+      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.16) !important;
+    }
+    .it-card-active-spot {
+      background-color: #f0f9ff !important;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.16) !important;
+    }
+    @keyframes familyCarDrive {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+      18% { transform: translate(-0.8px, -2.6px) rotate(-2.4deg) scale(0.99, 1.02); }
+      36% { transform: translate(0.6px, 0.9px) rotate(1.5deg) scale(1.025, 0.975); }
+      55% { transform: translate(0.9px, -2.2px) rotate(2.3deg) scale(0.99, 1.015); }
+      74% { transform: translate(-0.6px, 0.8px) rotate(-1.6deg) scale(1.02, 0.98); }
+    }
+    @keyframes familyShadowPulse {
+      0%, 100% { transform: scaleX(1); opacity: 0.32; }
+      18%, 55% { transform: scaleX(0.84); opacity: 0.2; }
+      36%, 74% { transform: scaleX(1.08); opacity: 0.38; }
+    }
+    @keyframes familyTrailFloat {
+      0% { transform: translateY(2px) scale(0.65); opacity: 0; }
+      25% { opacity: 0.85; }
+      100% { transform: translateY(-14px) scale(1.15); opacity: 0; }
+    }
+    @keyframes timelineFlowDown {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 0% 200%; }
+    }
+    .timeline-progress-flow {
+      background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 35%, #bae6fd 50%, #0284c7 65%, #38bdf8 100%);
+      background-size: 100% 64px;
+      animation: timelineFlowDown 2.4s linear infinite;
+    }
+    .family-timeline-marker {
+      transition: top 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .family-timeline-car-img {
+      transform-origin: center 75%;
+      animation: familyCarDrive 1.35s ease-in-out infinite;
+      filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.28));
+    }
+    .family-car-shadow {
+      animation: familyShadowPulse 1.35s ease-in-out infinite;
+    }
+    .family-trail-dot {
+      animation: familyTrailFloat 1.3s ease-out infinite;
+    }
+    .family-trail-dot-2 {
+      animation-delay: 0.65s;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .family-timeline-car-img,
+      .family-car-shadow,
+      .family-trail-dot,
+      .timeline-progress-flow {
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2632,6 +2704,207 @@
       };
     }
 
+    // --- 行程左側動態時間軸計算（抓取裝置當下時間） ---
+    function getItineraryItemMinuteRange(item, nextItem) {
+      const parsed = parseItineraryTimeRange(item);
+      const startObj = parseHHMM(parsed.start);
+      if (!startObj) return { startMin: null, endMin: null };
+      const startMin = startObj.h * 60 + startObj.min;
+      const endObj = parseHHMM(parsed.end);
+      if (endObj) {
+        const endMin = endObj.h * 60 + endObj.min;
+        if (endMin > startMin) return { startMin, endMin };
+      }
+      // 僅有開始時間（例如入住／抵達）時，以合理停留區間計算，不與下一筆重疊
+      let fallbackEnd = Math.min(24 * 60 - 1, startMin + 45);
+      if (nextItem) {
+        const nextParsed = parseItineraryTimeRange(nextItem);
+        const nextStart = parseHHMM(nextParsed.start);
+        if (nextStart) {
+          const nextStartMin = nextStart.h * 60 + nextStart.min;
+          if (nextStartMin > startMin) {
+            fallbackEnd = Math.min(fallbackEnd, Math.max(startMin + 15, nextStartMin - 1));
+          }
+        }
+      } else {
+        fallbackEnd = Math.min(24 * 60 - 1, startMin + 60);
+      }
+      return { startMin, endMin: fallbackEnd };
+    }
+
+    function updateItineraryTimelinePosition() {
+      const wrap = document.getElementById('itinerary-timeline-wrap');
+      if (!wrap) return;
+      const cardEls = Array.from(wrap.querySelectorAll('[data-timeline-card-idx]'));
+      const progressEl = document.getElementById('itinerary-timeline-progress');
+      const markerEl = document.getElementById('itinerary-family-marker');
+      const markerTimeEl = document.getElementById('itinerary-family-time');
+      const statusTextEl = document.getElementById('itinerary-live-status-text');
+      const statusClockEl = document.getElementById('itinerary-live-clock');
+      const statusModeEl = document.getElementById('itinerary-live-mode-badge');
+      if (!cardEls.length) return;
+
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+      const clockStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+      if (statusClockEl) statusClockEl.textContent = clockStr;
+      if (markerTimeEl) markerTimeEl.textContent = clockStr;
+
+      const todayDay = getTodayTripDay();
+      // 若今天正處於旅途期間：只有「今天」動態移動；過去的天數顯示已完成，未來顯示未開始
+      // 若為行前／非旅途日期：依裝置當下時分即時顯示一家人位置與進行中背景高亮
+      let mode = 'live'; // 'live' | 'past' | 'future'
+      let isPreview = false;
+      if (todayDay !== null) {
+        if (currentDay < todayDay) mode = 'past';
+        else if (currentDay > todayDay) mode = 'future';
+        else mode = 'live';
+      } else {
+        mode = 'live';
+        isPreview = true;
+      }
+
+      if (statusModeEl) {
+        if (mode === 'past') {
+          statusModeEl.textContent = '已完成日';
+          statusModeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 shrink-0';
+        } else if (mode === 'future') {
+          statusModeEl.textContent = '尚未抵達';
+          statusModeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 shrink-0';
+        } else if (isPreview) {
+          statusModeEl.textContent = '即時時間軸';
+          statusModeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 shrink-0';
+        } else {
+          statusModeEl.textContent = '今日即時進度';
+          statusModeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0';
+        }
+      }
+
+      const activeClasses = [
+        'it-card-active-transport',
+        'it-card-active-food',
+        'it-card-active-shopping',
+        'it-card-active-spot'
+      ];
+
+      // 量測每張卡片實際位置與時間範圍
+      const metrics = cardEls.map((el) => {
+        const startAttr = el.dataset.startMin;
+        const endAttr = el.dataset.endMin;
+        const startMin = startAttr !== '' && startAttr !== undefined ? Number(startAttr) : null;
+        const endMin = endAttr !== '' && endAttr !== undefined ? Number(endAttr) : null;
+        const catKey = el.dataset.catKey || 'spot';
+        const title = el.dataset.itemTitle || '';
+        const top = el.offsetTop;
+        const height = el.offsetHeight;
+        return { el, startMin, endMin, catKey, title, top, height, bottom: top + height };
+      });
+
+      let activeMetric = null;
+      let statusMsg = '';
+
+      // 更新每張卡片背景（時間範圍內套用該類別淺色背景，範圍外維持純白）與節點狀態
+      metrics.forEach((m) => {
+        const isActive = mode === 'live' && m.startMin !== null && m.endMin !== null && nowMin >= m.startMin && nowMin <= m.endMin;
+        const isPassed = mode === 'past' || (mode === 'live' && m.endMin !== null && nowMin > m.endMin);
+
+        m.el.classList.remove(...activeClasses);
+        if (isActive) {
+          m.el.classList.add(`it-card-active-${m.catKey}`);
+          if (!activeMetric) activeMetric = m;
+        }
+
+        const livePill = m.el.querySelector('[data-live-pill]');
+        if (livePill) {
+          livePill.classList.toggle('hidden', !isActive);
+        }
+
+        const dotEl = wrap.querySelector(`[data-timeline-dot="${m.el.dataset.timelineCardIdx}"]`);
+        if (dotEl) {
+          dotEl.style.top = `${m.top + 22}px`;
+          const pingEl = dotEl.querySelector('[data-timeline-ping]');
+          if (pingEl) pingEl.classList.toggle('hidden', !isActive);
+          dotEl.classList.toggle('scale-125', isActive);
+          dotEl.classList.toggle('opacity-55', !isActive && !isPassed && mode === 'future');
+        }
+      });
+
+      // 計算一家人 icon 與進度條的像素高度
+      const timed = metrics.filter(m => m.startMin !== null && m.endMin !== null);
+      const wrapHeight = wrap.scrollHeight || 0;
+      const firstTop = metrics[0].top;
+      const lastBottom = metrics[metrics.length - 1].bottom;
+
+      if (mode === 'past') {
+        if (progressEl) progressEl.style.height = `${Math.max(0, lastBottom - 16)}px`;
+        if (markerEl) markerEl.classList.add('hidden');
+        statusMsg = `Day ${currentDay} 行程已完成`;
+      } else if (mode === 'future' || !timed.length) {
+        if (progressEl) progressEl.style.height = '0px';
+        if (markerEl) markerEl.classList.add('hidden');
+        statusMsg = mode === 'future' ? `尚未抵達 Day ${currentDay}` : '尚未設定行程時間';
+      } else {
+        let markerY = firstTop + 18;
+        const first = timed[0];
+        const last = timed[timed.length - 1];
+
+        if (nowMin < first.startMin) {
+          markerY = Math.max(22, first.top + 8);
+          const diff = Math.max(1, Math.ceil(first.startMin - nowMin));
+          const h = Math.floor(diff / 60);
+          const mins = diff % 60;
+          const waitStr = h > 0 ? `${h} 小時 ${mins} 分` : `${mins} 分鐘`;
+          statusMsg = `距離首站還有 ${waitStr}（${first.title}）`;
+        } else if (nowMin > last.endMin) {
+          markerY = Math.min(Math.max(22, wrapHeight - 24), last.bottom - 18);
+          statusMsg = '今日行程已全部結束';
+        } else {
+          // 判斷落在哪一段項目內或兩項目間的移動途中
+          let placed = false;
+          for (let i = 0; i < timed.length; i++) {
+            const cur = timed[i];
+            if (nowMin >= cur.startMin && nowMin <= cur.endMin) {
+              const span = Math.max(1, cur.endMin - cur.startMin);
+              const ratio = Math.max(0, Math.min(1, (nowMin - cur.startMin) / span));
+              const startY = cur.top + 20;
+              const endY = Math.max(startY, cur.bottom - 20);
+              markerY = startY + (endY - startY) * ratio;
+              statusMsg = `進行中：${cur.title}`;
+              placed = true;
+              break;
+            }
+            const next = timed[i + 1];
+            if (next && nowMin > cur.endMin && nowMin < next.startMin) {
+              const gap = Math.max(1, next.startMin - cur.endMin);
+              const ratio = Math.max(0, Math.min(1, (nowMin - cur.endMin) / gap));
+              const fromY = cur.bottom - 10;
+              const toY = next.top + 10;
+              markerY = fromY + (toY - fromY) * ratio;
+              statusMsg = `前往下一站：${next.title}`;
+              placed = true;
+              break;
+            }
+          }
+          if (!placed) {
+            markerY = last.bottom - 18;
+            statusMsg = activeMetric ? `進行中：${activeMetric.title}` : '行程進行中';
+          }
+        }
+
+        if (progressEl) {
+          progressEl.style.height = `${Math.max(0, Math.round(markerY))}px`;
+        }
+        if (markerEl) {
+          markerEl.classList.remove('hidden');
+          markerEl.style.top = `${Math.round(markerY)}px`;
+        }
+      }
+
+      if (statusTextEl) {
+        statusTextEl.textContent = statusMsg;
+      }
+    }
+
     function renderItinerary() {
       const container = document.getElementById('itinerary-list');
       const items = appState.itinerary[String(currentDay)] || [];
@@ -2641,9 +2914,21 @@
         return;
       }
 
-      const visibleEntries = items
-        .map((item, idx) => ({ item, idx, catKey: resolveItineraryCategory(item) }))
-        .filter(entry => itineraryCategoryFilter === 'all' || entry.catKey === itineraryCategoryFilter);
+      // 先為當日所有項目計算精準分鐘區間（避免篩選時失去下一站參考）
+      const enriched = items.map((item, idx) => {
+        const rangeMin = getItineraryItemMinuteRange(item, items[idx + 1]);
+        return {
+          item,
+          idx,
+          catKey: resolveItineraryCategory(item),
+          startMin: rangeMin.startMin,
+          endMin: rangeMin.endMin
+        };
+      });
+
+      const visibleEntries = enriched.filter(
+        entry => itineraryCategoryFilter === 'all' || entry.catKey === itineraryCategoryFilter
+      );
 
       if (!visibleEntries.length) {
         const filterMeta = ITINERARY_CATEGORY_META[itineraryCategoryFilter];
@@ -2656,7 +2941,7 @@
         return;
       }
 
-      container.innerHTML = visibleEntries.map(({ item, idx, catKey }) => {
+      const cardsHtml = visibleEntries.map(({ item, idx, catKey, startMin, endMin }) => {
         const catMeta = ITINERARY_CATEGORY_META[catKey] || ITINERARY_CATEGORY_META.spot;
         const subCat = String(item.subCategory || '').trim();
         const catBadgeText = subCat ? `${catMeta.label}・${subCat}` : catMeta.label;
@@ -2687,7 +2972,7 @@
           : '';
 
         return `
-          <div data-open-itinerary="${idx}" class="card p-4 relative cursor-pointer transition ${catMeta.cardBorderClass} ${itineraryEditMode ? 'ring-1 ring-amber-300 bg-amber-50/25' : ''}">
+          <div data-open-itinerary="${idx}" data-timeline-card-idx="${idx}" data-start-min="${startMin !== null ? startMin : ''}" data-end-min="${endMin !== null ? endMin : ''}" data-cat-key="${catKey}" data-item-title="${escapeHtml(item.title)}" class="card p-3.5 sm:p-4 relative cursor-pointer transition-colors duration-300 ${catMeta.cardBorderClass} ${itineraryEditMode ? 'ring-1 ring-amber-300' : ''}">
             ${itineraryEditMode ? `
               <div class="absolute top-3 right-3 flex items-center gap-1 z-10">
                 <button type="button" data-edit-itinerary="${idx}" class="w-7 h-7 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-600 flex items-center justify-center text-xs transition" aria-label="編輯行程">
@@ -2698,13 +2983,16 @@
                 </button>
               </div>
             ` : ''}
-            <div class="flex items-start gap-3">
+            <div class="flex items-start gap-2.5 sm:gap-3">
               ${timeBadgeHtml}
               <div class="flex-1 min-w-0 ${itineraryEditMode ? 'pr-16' : ''}">
                 <div class="flex items-center gap-1.5 mb-1 flex-wrap">
                   <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${catMeta.badgeClass}">
                     <i class="${catMeta.icon} text-[9px]"></i>
                     <span>${escapeHtml(catBadgeText)}</span>
+                  </span>
+                  <span data-live-pill="1" class="hidden inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500 text-white shadow-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>進行中
                   </span>
                 </div>
                 <h3 class="font-bold text-slate-800 text-sm break-words">${escapeHtml(item.title)}</h3>
@@ -2720,6 +3008,65 @@
           </div>
         `;
       }).join('');
+
+      const dotsHtml = visibleEntries.map(({ idx, catKey }) => {
+        const catMeta = ITINERARY_CATEGORY_META[catKey] || ITINERARY_CATEGORY_META.spot;
+        return `
+          <div data-timeline-dot="${idx}" class="pointer-events-none absolute left-[24px] -translate-x-1/2 -translate-y-1/2 z-10 transition-transform duration-300" style="top: 22px;">
+            <span data-timeline-ping="1" class="hidden absolute inset-0 rounded-full ${catMeta.dotClass} opacity-60 animate-ping"></span>
+            <span class="relative block w-3 h-3 rounded-full ${catMeta.dotClass} ring-2 ring-white shadow-sm"></span>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <!-- 裝置時間動態狀態列 -->
+        <div class="flex items-center justify-between gap-2 bg-white/90 border border-sky-100 rounded-xl px-3 py-1.5 shadow-sm text-xs">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <i class="fa-regular fa-clock text-sky-500 shrink-0"></i>
+            <span id="itinerary-live-clock" class="font-mono font-extrabold text-sky-700 shrink-0">--:--</span>
+            <span class="text-slate-300 shrink-0">｜</span>
+            <span id="itinerary-live-status-text" class="text-[11px] font-semibold text-slate-600 truncate">正在同步裝置時間...</span>
+          </div>
+          <span id="itinerary-live-mode-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 shrink-0">即時時間軸</span>
+        </div>
+
+        <!-- 左側動態時間軸 + 行程卡片列 -->
+        <div id="itinerary-timeline-wrap" class="relative pl-[54px] pt-1 pb-2">
+          <!-- 垂直時間軸底軌 -->
+          <div id="itinerary-timeline-rail" class="pointer-events-none absolute left-[24px] -translate-x-1/2 top-4 bottom-4 w-[3px] rounded-full bg-slate-200/90 z-0"></div>
+          <!-- 已走過之動態流動進度條 -->
+          <div id="itinerary-timeline-progress" class="timeline-progress-flow pointer-events-none absolute left-[24px] -translate-x-1/2 top-4 w-[3.5px] rounded-full z-0 transition-all duration-500" style="height: 0px;"></div>
+
+          <!-- 各行程時間節點圓點 -->
+          ${dotsHtml}
+
+          <!-- 隨裝置時間移動之一家人 RAV4 圖示（含行駛晃動、路面陰影與前進氣流效果） -->
+          <div id="itinerary-family-marker" class="family-timeline-marker hidden pointer-events-none absolute left-[24px] -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center" style="top: 24px;">
+            <!-- 後方飄散小氣流粒子（往下行進方向感） -->
+            <div class="relative w-6 h-2 -mb-1.5 flex items-center justify-center gap-1.5">
+              <span class="family-trail-dot w-1.5 h-1.5 rounded-full bg-sky-300/90 shadow-sm"></span>
+              <span class="family-trail-dot family-trail-dot-2 w-1 h-1 rounded-full bg-cyan-300/90 shadow-sm"></span>
+            </div>
+            <img src="family-icon.png" alt="一家人目前位置" class="family-timeline-car-img w-[52px] h-auto max-w-none select-none" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden w-9 h-9 rounded-full bg-sky-600 text-white border-2 border-white shadow-md flex items-center justify-center text-sm">
+              <i class="fa-solid fa-car-side"></i>
+            </div>
+            <!-- 隨車身顛簸呼吸的車底陰影 -->
+            <div class="family-car-shadow -mt-1 w-9 h-1.5 rounded-full bg-slate-900/35 blur-[1px]"></div>
+            <span id="itinerary-family-time" class="mt-0.5 px-1.5 py-[1px] rounded-full bg-sky-700/95 text-white text-[9px] font-mono font-extrabold shadow-sm leading-tight whitespace-nowrap">--:--</span>
+          </div>
+
+          <!-- 右側行程卡片清單 -->
+          <div class="space-y-3">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+
+      requestAnimationFrame(() => {
+        updateItineraryTimelinePosition();
+      });
     }
 
     // --- 行程詳細資訊懸浮視窗 ---
@@ -5835,6 +6182,7 @@
         updateItineraryDayPills();
         const autoDay = getTodayTripDay() || 1;
         selectDay(autoDay, true);
+        requestAnimationFrame(() => updateItineraryTimelinePosition());
       }
       updateItineraryFabVisibility();
     }
@@ -6439,6 +6787,24 @@
     }
 
     bootstrap();
+
+    // 每 30 秒與視窗縮放／恢復前景時，自動重新抓取裝置時間更新左側動態時間軸位置
+    setInterval(() => {
+      if (currentTab === 'itinerary' && isAuthorized) {
+        updateItineraryTimelinePosition();
+      }
+    }, 30000);
+    window.addEventListener('resize', () => {
+      if (currentTab === 'itinerary' && isAuthorized) {
+        updateItineraryTimelinePosition();
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && currentTab === 'itinerary' && isAuthorized) {
+        updateItineraryDayPills();
+        updateItineraryTimelinePosition();
+      }
+    });
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
