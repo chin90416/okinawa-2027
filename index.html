@@ -210,6 +210,9 @@
           </div>
         </div>
 
+        <!-- 四大屬性分類色標圖例與快速篩選列 -->
+        <div id="itinerary-cat-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
         <div id="itinerary-list" class="space-y-3"></div>
       </section>
 
@@ -916,10 +919,37 @@
         <input id="it-title" type="text" placeholder="例：沖繩美麗海水族館" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
       </div>
 
-      <!-- 2. 完整備註與停車建議 -->
+      <!-- 1.5 項目屬性分類（四大項：交通 / 用餐 / 購物 / 景點 + 子分類） -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+        <div class="text-xs font-bold text-slate-700"><i class="fa-solid fa-tags text-sky-500 mr-1"></i>項目屬性（專屬顏色區隔）</div>
+        <div id="it-cat-picker" class="grid grid-cols-4 gap-1.5">
+          <button type="button" data-pick-it-cat="transport" class="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border-2 text-xs font-bold transition">
+            <i class="fa-solid fa-car-side text-sm"></i>
+            <span>交通</span>
+          </button>
+          <button type="button" data-pick-it-cat="food" class="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border-2 text-xs font-bold transition">
+            <i class="fa-solid fa-utensils text-sm"></i>
+            <span>用餐</span>
+          </button>
+          <button type="button" data-pick-it-cat="shopping" class="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border-2 text-xs font-bold transition">
+            <i class="fa-solid fa-bag-shopping text-sm"></i>
+            <span>購物</span>
+          </button>
+          <button type="button" data-pick-it-cat="spot" class="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border-2 text-xs font-bold transition">
+            <i class="fa-solid fa-camera text-sm"></i>
+            <span>景點</span>
+          </button>
+        </div>
+        <div class="space-y-1.5 pt-0.5">
+          <div id="it-subcat-presets" class="flex flex-wrap gap-1.5"></div>
+          <input id="it-subcat" type="text" placeholder="細項標籤（選填，例：航班、晚餐、賣場/超市、親子公園）" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+      </div>
+
+      <!-- 2. 完整備註 -->
       <div>
-        <label for="it-note" class="text-xs font-semibold text-slate-600 block mb-1">完整備註與停車建議</label>
-        <textarea id="it-note" rows="3" placeholder="例：推薦看 13:00 海豚秀，停 P7 立體停車場..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+        <label for="it-note" class="text-xs font-semibold text-slate-600 block mb-1">完整備註</label>
+        <textarea id="it-note" rows="3" placeholder="例：推薦看 13:00 海豚秀、必備證件或注意事項..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
       </div>
 
       <!-- 3. 行程時間（24 小時制滑動滾輪，位於 Map 連結上方） -->
@@ -967,8 +997,21 @@
 
       <!-- 4. Google Maps 連結 -->
       <div>
-        <label for="it-map" class="text-xs font-semibold text-slate-600 block mb-1">Google Maps 連結（選填）</label>
+        <label for="it-map" class="text-xs font-semibold text-slate-600 block mb-1">景點 Google Maps 連結（選填）</label>
         <input id="it-map" type="url" placeholder="https://maps.google.com/..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+      </div>
+
+      <!-- 4.5 停車建議與停車點導航 -->
+      <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3 space-y-2">
+        <div class="text-xs font-bold text-indigo-900"><i class="fa-solid fa-square-parking text-indigo-600 mr-1"></i>停車建議（點擊卡片可直達停車點）</div>
+        <div>
+          <label for="it-parking-note" class="text-[11px] font-semibold text-indigo-800/80 block mb-1">停車場名稱 / 停車建議（選填）</label>
+          <input id="it-parking-note" type="text" placeholder="例：P7 立體停車場（免費，最近入口）" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="it-parking-map" class="text-[11px] font-semibold text-indigo-800/80 block mb-1">停車點 Google Maps 連結（選填，未填則依名稱搜尋）</label>
+          <input id="it-parking-map" type="url" placeholder="https://maps.google.com/..." class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
       </div>
 
       <!-- 5. 景點票證圖片上傳 -->
@@ -1081,6 +1124,8 @@
     let itEndMinute = 0;
     let itWheelInitialized = false;
     let itWheelProgrammaticSync = false;
+    let itineraryCategoryFilter = 'all'; // 'all' | 'transport' | 'food' | 'shopping' | 'spot'
+    let editingItineraryCategory = 'spot';
     let currentTab = 'overview';
     let currentUser = null;
     let editingExpenseIdx = null;
@@ -1823,26 +1868,255 @@
       return (appState.itineraryTickets || []).filter(t => t.itemId === itemId);
     }
 
+    // --- 行程四大屬性分類（交通 / 用餐 / 購物 / 景點）專屬顏色與子分類設定 ---
+    const ITINERARY_CATEGORY_ORDER = ['transport', 'food', 'shopping', 'spot'];
+    const ITINERARY_CATEGORY_META = {
+      transport: {
+        key: 'transport',
+        label: '交通',
+        icon: 'fa-solid fa-car-side',
+        dotClass: 'bg-violet-500',
+        cardBorderClass: 'border-l-4 border-l-violet-500 border-violet-200/80 hover:border-violet-300',
+        detailBoxClass: 'border-l-4 border-l-violet-500 bg-violet-50/35 border-violet-200/80',
+        timeBgClass: 'bg-violet-100 text-violet-800',
+        timeSubClass: 'text-violet-600',
+        badgeClass: 'bg-violet-100 text-violet-800 border border-violet-200/80',
+        filterActiveClass: 'bg-violet-600 text-white border-violet-600 shadow-sm',
+        filterIdleClass: 'bg-white text-violet-700 border-violet-200 hover:bg-violet-50',
+        pickActiveClass: 'bg-violet-600 text-white border-violet-600 shadow-sm',
+        pickIdleClass: 'bg-white text-violet-700 border-violet-200 hover:bg-violet-50',
+        subActiveClass: 'bg-violet-600 text-white border-violet-600',
+        subIdleClass: 'bg-white text-violet-700 border-violet-200 hover:bg-violet-50',
+        subPresets: ['航班', '租車/還車', '加油/還車', '住宿/入住', '接駁/移動']
+      },
+      food: {
+        key: 'food',
+        label: '用餐',
+        icon: 'fa-solid fa-utensils',
+        dotClass: 'bg-orange-500',
+        cardBorderClass: 'border-l-4 border-l-orange-500 border-orange-200/80 hover:border-orange-300',
+        detailBoxClass: 'border-l-4 border-l-orange-500 bg-orange-50/35 border-orange-200/80',
+        timeBgClass: 'bg-orange-100 text-orange-800',
+        timeSubClass: 'text-orange-600',
+        badgeClass: 'bg-orange-100 text-orange-800 border border-orange-200/80',
+        filterActiveClass: 'bg-orange-500 text-white border-orange-500 shadow-sm',
+        filterIdleClass: 'bg-white text-orange-700 border-orange-200 hover:bg-orange-50',
+        pickActiveClass: 'bg-orange-500 text-white border-orange-500 shadow-sm',
+        pickIdleClass: 'bg-white text-orange-700 border-orange-200 hover:bg-orange-50',
+        subActiveClass: 'bg-orange-500 text-white border-orange-500',
+        subIdleClass: 'bg-white text-orange-700 border-orange-200 hover:bg-orange-50',
+        subPresets: ['早餐', '午餐', '晚餐', '下午茶/甜點', '咖啡廳']
+      },
+      shopping: {
+        key: 'shopping',
+        label: '購物',
+        icon: 'fa-solid fa-bag-shopping',
+        dotClass: 'bg-pink-500',
+        cardBorderClass: 'border-l-4 border-l-pink-500 border-pink-200/80 hover:border-pink-300',
+        detailBoxClass: 'border-l-4 border-l-pink-500 bg-pink-50/35 border-pink-200/80',
+        timeBgClass: 'bg-pink-100 text-pink-800',
+        timeSubClass: 'text-pink-600',
+        badgeClass: 'bg-pink-100 text-pink-800 border border-pink-200/80',
+        filterActiveClass: 'bg-pink-500 text-white border-pink-500 shadow-sm',
+        filterIdleClass: 'bg-white text-pink-700 border-pink-200 hover:bg-pink-50',
+        pickActiveClass: 'bg-pink-500 text-white border-pink-500 shadow-sm',
+        pickIdleClass: 'bg-white text-pink-700 border-pink-200 hover:bg-pink-50',
+        subActiveClass: 'bg-pink-500 text-white border-pink-500',
+        subIdleClass: 'bg-white text-pink-700 border-pink-200 hover:bg-pink-50',
+        subPresets: ['賣場/超市', '逛街採買', '伴手禮', '藥妝', '商場']
+      },
+      spot: {
+        key: 'spot',
+        label: '景點',
+        icon: 'fa-solid fa-camera',
+        dotClass: 'bg-sky-500',
+        cardBorderClass: 'border-l-4 border-l-sky-500 border-sky-200/80 hover:border-sky-300',
+        detailBoxClass: 'border-l-4 border-l-sky-500 bg-sky-50/35 border-sky-200/80',
+        timeBgClass: 'bg-sky-100 text-sky-800',
+        timeSubClass: 'text-sky-600',
+        badgeClass: 'bg-sky-100 text-sky-800 border border-sky-200/80',
+        filterActiveClass: 'bg-sky-600 text-white border-sky-600 shadow-sm',
+        filterIdleClass: 'bg-white text-sky-700 border-sky-200 hover:bg-sky-50',
+        pickActiveClass: 'bg-sky-600 text-white border-sky-600 shadow-sm',
+        pickIdleClass: 'bg-white text-sky-700 border-sky-200 hover:bg-sky-50',
+        subActiveClass: 'bg-sky-600 text-white border-sky-600',
+        subIdleClass: 'bg-white text-sky-700 border-sky-200 hover:bg-sky-50',
+        subPresets: ['親子公園', '動植物/水族', '神社/寺廟', '海景觀光', '體驗活動']
+      }
+    };
+
+    function normalizeItineraryCategory(raw) {
+      const val = String(raw || '').trim().toLowerCase();
+      if (!val) return '';
+      if (val === 'transport' || val === '交通') return 'transport';
+      if (val === 'food' || val === '用餐' || val === '餐飲' || val === '美食') return 'food';
+      if (val === 'shopping' || val === '購物' || val === '採買') return 'shopping';
+      if (val === 'spot' || val === '景點' || val === '觀光') return 'spot';
+      return '';
+    }
+
+    function resolveItineraryCategory(item) {
+      const explicit = normalizeItineraryCategory(item?.category);
+      if (explicit) return explicit;
+      const text = `${item?.title || ''} ${item?.subCategory || ''}`;
+      if (/餐廳|晚餐|午餐|早餐|restaurant|gajimaru|tamatebako|咖啡|拉麵|美食|甜點|吃飯/i.test(text)) {
+        return 'food';
+      }
+      if (/好市多|costco|國際通|逛街|採買|美國村|iias|parco|超市|商場|購物|伴手禮|藥妝|outlet/i.test(text)) {
+        return 'shopping';
+      }
+      if (/機場|航班|星宇|jx8|ots|租車|取車|還車|加油|hotel|飯店|入住|退房|接駁|返台/i.test(text)) {
+        return 'transport';
+      }
+      return 'spot';
+    }
+
+    function renderItineraryCategoryFilterBar(items) {
+      const bar = document.getElementById('itinerary-cat-filter-bar');
+      if (!bar) return;
+      const counts = { transport: 0, food: 0, shopping: 0, spot: 0 };
+      (items || []).forEach(item => {
+        const key = resolveItineraryCategory(item);
+        if (counts[key] !== undefined) counts[key] += 1;
+      });
+
+      const allActive = itineraryCategoryFilter === 'all';
+      const allBtn = `
+        <button type="button" data-filter-it-cat="all" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${allActive ? 'bg-slate-800 text-white border-slate-800 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+          <span>全部</span>
+          <span class="text-[10px] font-mono opacity-80">${(items || []).length}</span>
+        </button>
+      `;
+
+      const catBtns = ITINERARY_CATEGORY_ORDER.map(key => {
+        const meta = ITINERARY_CATEGORY_META[key];
+        const active = itineraryCategoryFilter === key;
+        const count = counts[key] || 0;
+        return `
+          <button type="button" data-filter-it-cat="${key}" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${active ? meta.filterActiveClass : meta.filterIdleClass} ${count === 0 && !active ? 'opacity-65' : ''}">
+            <span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-white' : meta.dotClass}"></span>
+            <i class="${meta.icon} text-[10px]"></i>
+            <span>${meta.label}</span>
+            ${count > 0 ? `<span class="text-[10px] font-mono opacity-80">${count}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      bar.innerHTML = allBtn + catBtns;
+    }
+
+    function updateItineraryModalCategoryUI() {
+      const catKey = normalizeItineraryCategory(editingItineraryCategory) || 'spot';
+      editingItineraryCategory = catKey;
+      const meta = ITINERARY_CATEGORY_META[catKey];
+      const currentSub = String(document.getElementById('it-subcat')?.value || '').trim();
+
+      document.querySelectorAll('#it-cat-picker [data-pick-it-cat]').forEach(btn => {
+        const key = btn.dataset.pickItCat;
+        const m = ITINERARY_CATEGORY_META[key];
+        if (!m) return;
+        const isSelected = key === catKey;
+        btn.className = `flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border-2 text-xs font-bold transition ${isSelected ? m.pickActiveClass : m.pickIdleClass}`;
+      });
+
+      const presetsEl = document.getElementById('it-subcat-presets');
+      if (presetsEl) {
+        presetsEl.innerHTML = meta.subPresets.map(sub => {
+          const isSelected = currentSub === sub;
+          return `<button type="button" data-pick-it-subcat="${escapeHtml(sub)}" class="px-2 py-0.5 rounded-full text-[11px] font-bold border transition ${isSelected ? meta.subActiveClass : meta.subIdleClass}">${escapeHtml(sub)}</button>`;
+        }).join('');
+      }
+    }
+
+    function getItineraryParkingInfo(item) {
+      const note = String(item?.parkingNote || '').trim();
+      const customUrl = safeUrl(item?.parkingMapUrl);
+      if (customUrl) {
+        return {
+          hasCustom: true,
+          hasCustomUrl: true,
+          note,
+          href: customUrl
+        };
+      }
+      if (note) {
+        return {
+          hasCustom: true,
+          hasCustomUrl: false,
+          note,
+          href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(note)}`
+        };
+      }
+      const cleanTitle = String(item?.title || '')
+        .replace(/[（(][^）)]*[）)]/g, ' ')
+        .trim();
+      if (!cleanTitle) {
+        return { hasCustom: false, hasCustomUrl: false, note: '', href: '' };
+      }
+      return {
+        hasCustom: false,
+        hasCustomUrl: false,
+        note: '',
+        href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${cleanTitle} 停車場`)}`
+      };
+    }
+
     function renderItinerary() {
       const container = document.getElementById('itinerary-list');
       const items = appState.itinerary[String(currentDay)] || [];
+      renderItineraryCategoryFilterBar(items);
       if (!items.length) {
         container.innerHTML = '<div class="text-center text-slate-400 text-sm py-8 card">此日尚無行程，可點右下角「+」新增或至「素食/同步」匯入初始資料</div>';
         return;
       }
-      container.innerHTML = items.map((item, idx) => {
+
+      const visibleEntries = items
+        .map((item, idx) => ({ item, idx, catKey: resolveItineraryCategory(item) }))
+        .filter(entry => itineraryCategoryFilter === 'all' || entry.catKey === itineraryCategoryFilter);
+
+      if (!visibleEntries.length) {
+        const filterMeta = ITINERARY_CATEGORY_META[itineraryCategoryFilter];
+        container.innerHTML = `
+          <div class="text-center text-slate-400 text-sm py-8 card space-y-2">
+            <div>Day ${currentDay} 尚無「${escapeHtml(filterMeta?.label || '')}」類別項目</div>
+            <button type="button" data-reset-it-filter="1" class="inline-flex items-center gap-1 text-xs font-bold text-sky-600 bg-sky-50 hover:bg-sky-100 px-3 py-1.5 rounded-full transition">顯示今日全部行程</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = visibleEntries.map(({ item, idx, catKey }) => {
+        const catMeta = ITINERARY_CATEGORY_META[catKey] || ITINERARY_CATEGORY_META.spot;
+        const subCat = String(item.subCategory || '').trim();
+        const catBadgeText = subCat ? `${catMeta.label}・${subCat}` : catMeta.label;
         const link = safeUrl(item.mapUrl);
+        const parking = getItineraryParkingInfo(item);
         const parsedTime = parseItineraryTimeRange(item);
         const tickets = getTicketsForItineraryItem(item);
         const timeBadgeHtml = parsedTime.end
-          ? `<div class="bg-sky-100 text-sky-800 text-xs font-mono font-bold px-2 py-1 rounded-lg shrink-0 text-center leading-tight">
+          ? `<div class="${catMeta.timeBgClass} text-xs font-mono font-bold px-2 py-1 rounded-lg shrink-0 text-center leading-tight">
                <div>${escapeHtml(parsedTime.start)}</div>
-               <div class="text-[10px] text-sky-600 font-semibold">~${escapeHtml(parsedTime.end)}</div>
+               <div class="text-[10px] ${catMeta.timeSubClass} font-semibold">~${escapeHtml(parsedTime.end)}</div>
              </div>`
-          : `<span class="bg-sky-100 text-sky-800 text-xs font-mono font-bold px-2 py-1 rounded-lg shrink-0">${escapeHtml(item.time)}</span>`;
+          : `<span class="${catMeta.timeBgClass} text-xs font-mono font-bold px-2 py-1 rounded-lg shrink-0">${escapeHtml(item.time)}</span>`;
+
+        const parkingBannerHtml = parking.href && parking.note
+          ? `<a href="${escapeHtml(parking.href)}" target="_blank" rel="noopener noreferrer" data-stop-card="1" class="mt-2 flex items-center justify-between gap-2 bg-indigo-50/85 hover:bg-indigo-100 border border-indigo-200/80 rounded-xl px-2.5 py-1.5 transition">
+               <span class="flex items-center gap-1.5 min-w-0 text-xs text-indigo-900">
+                 <i class="fa-solid fa-square-parking text-indigo-600 shrink-0 text-sm"></i>
+                 <span class="font-bold shrink-0">停車建議</span>
+                 <span class="text-indigo-700/90 truncate">${escapeHtml(parking.note)}</span>
+               </span>
+               <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-indigo-500 shrink-0"></i>
+             </a>`
+          : '';
+
+        const parkingBtnHtml = parking.href && !parking.note
+          ? `<a href="${escapeHtml(parking.href)}" target="_blank" rel="noopener noreferrer" data-stop-card="1" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition"><i class="fa-solid fa-square-parking"></i>停車建議</a>`
+          : '';
 
         return `
-          <div data-open-itinerary="${idx}" class="card p-4 relative cursor-pointer hover:border-sky-300 transition ${itineraryEditMode ? 'border-amber-200 bg-amber-50/20' : ''}">
+          <div data-open-itinerary="${idx}" class="card p-4 relative cursor-pointer transition ${catMeta.cardBorderClass} ${itineraryEditMode ? 'ring-1 ring-amber-300 bg-amber-50/25' : ''}">
             ${itineraryEditMode ? `
               <div class="absolute top-3 right-3 flex items-center gap-1 z-10">
                 <button type="button" data-edit-itinerary="${idx}" class="w-7 h-7 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-600 flex items-center justify-center text-xs transition" aria-label="編輯行程">
@@ -1856,10 +2130,18 @@
             <div class="flex items-start gap-3">
               ${timeBadgeHtml}
               <div class="flex-1 min-w-0 ${itineraryEditMode ? 'pr-16' : ''}">
+                <div class="flex items-center gap-1.5 mb-1 flex-wrap">
+                  <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${catMeta.badgeClass}">
+                    <i class="${catMeta.icon} text-[9px]"></i>
+                    <span>${escapeHtml(catBadgeText)}</span>
+                  </span>
+                </div>
                 <h3 class="font-bold text-slate-800 text-sm break-words">${escapeHtml(item.title)}</h3>
                 <p class="text-xs text-slate-600 mt-1 leading-relaxed line-clamp-2">${escapeHtml(item.note || '')}</p>
+                ${parkingBannerHtml}
                 <div class="flex flex-wrap items-center gap-1.5 mt-2">
                   ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" data-stop-card="1" class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg transition"><i class="fa-solid fa-diamond-turn-right"></i>一鍵導航</a>` : ''}
+                  ${parkingBtnHtml}
                   ${tickets.length ? `<button type="button" data-quick-open-ticket="${idx}" class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-100 hover:bg-amber-200 px-2.5 py-1 rounded-lg transition"><i class="fa-solid fa-ticket text-[11px]"></i>票證 (${tickets.length})</button>` : ''}
                 </div>
               </div>
@@ -1897,7 +2179,12 @@
 
       const range = parseItineraryTimeRange(item);
       const timeText = range.end ? `${range.start} ～ ${range.end}` : range.start;
+      const catKey = resolveItineraryCategory(item);
+      const catMeta = ITINERARY_CATEGORY_META[catKey] || ITINERARY_CATEGORY_META.spot;
+      const subCat = String(item.subCategory || '').trim();
+      const catBadgeText = subCat ? `${catMeta.label}・${subCat}` : catMeta.label;
       const link = safeUrl(item.mapUrl);
+      const parking = getItineraryParkingInfo(item);
       const tickets = getTicketsForItineraryItem(item);
       const noteText = String(item.note || '').trim();
 
@@ -1906,8 +2193,14 @@
 
       const bodyEl = document.getElementById('it-detail-body');
       bodyEl.innerHTML = `
-        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-3">
-          <div class="text-base font-extrabold text-slate-900 break-words leading-snug">${escapeHtml(item.title)}</div>
+        <div class="border rounded-2xl p-4 space-y-3 ${catMeta.detailBoxClass}">
+          <div class="space-y-1.5">
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${catMeta.badgeClass}">
+              <i class="${catMeta.icon} text-[10px]"></i>
+              <span>${escapeHtml(catBadgeText)}</span>
+            </span>
+            <div class="text-base font-extrabold text-slate-900 break-words leading-snug">${escapeHtml(item.title)}</div>
+          </div>
 
           ${tickets.length ? `
             <button type="button" id="btn-it-detail-open-tickets" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-[0.99] text-white font-bold py-2.5 px-3.5 rounded-xl text-xs shadow-sm flex items-center justify-between gap-2 transition">
@@ -1920,13 +2213,32 @@
           ` : ''}
 
           <div class="bg-white border border-slate-200/80 rounded-xl p-3">
-            <div class="text-[11px] text-slate-400 font-semibold mb-1">完整備註與停車建議</div>
+            <div class="text-[11px] text-slate-400 font-semibold mb-1">完整備註</div>
             <div class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap break-words">${noteText ? escapeHtml(noteText) : '<span class="text-slate-400">無備註</span>'}</div>
+          </div>
+
+          <div class="bg-indigo-50/75 border border-indigo-200/80 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[11px] text-indigo-800 font-bold"><i class="fa-solid fa-square-parking text-indigo-600 mr-1"></i>停車建議</div>
+              ${parking.hasCustomUrl ? '<span class="text-[10px] font-semibold bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full">專屬停車點</span>' : ''}
+            </div>
+            <div class="text-xs text-indigo-950 leading-relaxed whitespace-pre-wrap break-words">${
+              parking.note
+                ? escapeHtml(parking.note)
+                : (parking.hasCustomUrl
+                  ? '已設定專屬停車點連結，點擊下方按鈕即可導航前往。'
+                  : '<span class="text-indigo-700/75">尚未自訂停車建議（可直接點下方按鈕搜尋附近停車場，或點右上角鉛筆輸入專屬停車點）</span>')
+            }</div>
+            ${parking.href ? `
+              <a href="${escapeHtml(parking.href)}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-3 rounded-xl text-xs shadow-sm transition">
+                <i class="fa-solid fa-square-parking"></i>前往停車點
+              </a>
+            ` : ''}
           </div>
 
           ${link ? `
             <a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs shadow-sm transition">
-              <i class="fa-solid fa-diamond-turn-right"></i>開啟 Google Maps 導航
+              <i class="fa-solid fa-diamond-turn-right"></i>開啟景點 Google Maps 導航
             </a>
           ` : ''}
         </div>
@@ -2205,6 +2517,10 @@
         document.getElementById('it-title').value = item.title || '';
         document.getElementById('it-note').value = item.note || '';
         document.getElementById('it-map').value = item.mapUrl || '';
+        document.getElementById('it-parking-note').value = item.parkingNote || '';
+        document.getElementById('it-parking-map').value = item.parkingMapUrl || '';
+        editingItineraryCategory = resolveItineraryCategory(item);
+        document.getElementById('it-subcat').value = item.subCategory || '';
       } else {
         editingItineraryItemId = `it_${dayKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         titleEl.innerHTML = `新增行程 (Day <span id="modal-day-num">${currentDay}</span>)`;
@@ -2217,6 +2533,10 @@
         document.getElementById('it-title').value = '';
         document.getElementById('it-note').value = '';
         document.getElementById('it-map').value = '';
+        document.getElementById('it-parking-note').value = '';
+        document.getElementById('it-parking-map').value = '';
+        editingItineraryCategory = itineraryCategoryFilter !== 'all' ? itineraryCategoryFilter : 'spot';
+        document.getElementById('it-subcat').value = '';
       }
 
       itActiveWheelTarget = 'start';
@@ -2224,6 +2544,7 @@
       if (delModalBtn) {
         delModalBtn.classList.toggle('hidden', editingItineraryIdx === null);
       }
+      updateItineraryModalCategoryUI();
       updateItineraryTimeDisplayUI();
       renderItineraryTicketPreviewsInModal();
 
@@ -2251,6 +2572,10 @@
       const title = document.getElementById('it-title').value.trim();
       const note = document.getElementById('it-note').value.trim();
       const mapUrl = document.getElementById('it-map').value.trim();
+      const parkingNote = document.getElementById('it-parking-note').value.trim();
+      const parkingMapUrl = document.getElementById('it-parking-map').value.trim();
+      const category = normalizeItineraryCategory(editingItineraryCategory) || 'spot';
+      const subCategory = document.getElementById('it-subcat').value.trim();
       if (!title) {
         showToast('請輸入景點或餐廳名稱');
         return;
@@ -2264,7 +2589,7 @@
       const dayKey = String(currentDay);
       const itemId = editingItineraryItemId || `it_${dayKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
       const nextList = [...(appState.itinerary[dayKey] || [])];
-      const entry = { id: itemId, time, startTime, endTime, title, note, mapUrl };
+      const entry = { id: itemId, time, startTime, endTime, category, subCategory, title, note, mapUrl, parkingNote, parkingMapUrl };
       if (editingItineraryIdx !== null && nextList[editingItineraryIdx]) {
         nextList[editingItineraryIdx] = entry;
       } else {
@@ -4648,14 +4973,19 @@
             const startTime = range.start || '彈性';
             const endTime = range.end || '';
             const time = endTime ? `${startTime} - ${endTime}` : startTime;
+            const normCat = normalizeItineraryCategory(it.category) || resolveItineraryCategory(it);
             return {
               id: String(it.id || `it_${dayKey}_${nowBase}_${idx}_${Math.random().toString(36).slice(2, 5)}`),
               time,
               startTime,
               endTime,
+              category: normCat,
+              subCategory: String(it.subCategory || '').trim(),
               title: String(it.title || '').trim(),
               note: String(it.note || '').trim(),
-              mapUrl: String(it.mapUrl || '').trim()
+              mapUrl: String(it.mapUrl || '').trim(),
+              parkingNote: String(it.parkingNote || '').trim(),
+              parkingMapUrl: String(it.parkingMapUrl || '').trim()
             };
           });
 
@@ -4952,7 +5282,20 @@
       if (copyBtn) copyText(copyBtn.dataset.copy);
     });
 
+    document.getElementById('itinerary-cat-filter-bar').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-filter-it-cat]');
+      if (!btn) return;
+      const target = btn.dataset.filterItCat;
+      itineraryCategoryFilter = (target !== 'all' && itineraryCategoryFilter === target) ? 'all' : target;
+      renderItinerary();
+    });
+
     document.getElementById('itinerary-list').addEventListener('click', (e) => {
+      if (e.target.closest('[data-reset-it-filter]')) {
+        itineraryCategoryFilter = 'all';
+        renderItinerary();
+        return;
+      }
       if (e.target.closest('[data-stop-card]')) return;
 
       const editBtn = e.target.closest('[data-edit-itinerary]');
@@ -5282,6 +5625,33 @@
       updateItineraryTimeDisplayUI();
       syncWheelsToActiveTarget(true);
     });
+    document.getElementById('it-cat-picker').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pick-it-cat]');
+      if (!btn) return;
+      const nextCat = normalizeItineraryCategory(btn.dataset.pickItCat) || 'spot';
+      if (nextCat !== editingItineraryCategory) {
+        editingItineraryCategory = nextCat;
+        const subInput = document.getElementById('it-subcat');
+        // 若目前子分類屬於其他大類的預設項目，切換大類時自動清除避免錯配
+        const isOtherPreset = ITINERARY_CATEGORY_ORDER
+          .filter(k => k !== nextCat)
+          .some(k => ITINERARY_CATEGORY_META[k].subPresets.includes(subInput.value.trim()));
+        if (isOtherPreset) subInput.value = '';
+        updateItineraryModalCategoryUI();
+      }
+    });
+    document.getElementById('it-subcat-presets').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pick-it-subcat]');
+      if (!btn) return;
+      const subInput = document.getElementById('it-subcat');
+      const val = btn.dataset.pickItSubcat;
+      subInput.value = subInput.value.trim() === val ? '' : val;
+      updateItineraryModalCategoryUI();
+    });
+    document.getElementById('it-subcat').addEventListener('input', () => {
+      updateItineraryModalCategoryUI();
+    });
+
     document.getElementById('modal-itinerary').addEventListener('click', (e) => {
       if (e.target.id === 'modal-itinerary') closeAddItineraryModal();
     });
