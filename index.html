@@ -342,11 +342,11 @@
         <div id="shopping-list" class="space-y-4"></div>
       </section>
 
-      <!-- TAB 4: 記帳與分帳 -->
-      <section id="tab-currency" class="tab-content hidden space-y-4 pb-4">
-        <!-- 置頂總花費卡（台幣大深色為主、日幣小淺色為輔，右側垂直置中 + 按鈕） -->
-        <div class="sticky top-[80px] z-20 -mx-4 px-4 pt-2 pb-2 bg-[#f0f9ff]/95 backdrop-blur-md">
-          <div class="card p-4 border-sky-200 shadow-md space-y-3">
+      <!-- TAB 4: 記帳與分帳（置頂總花費 + 三分頁切換：消費明細｜統計｜分帳） -->
+      <section id="tab-currency" class="tab-content hidden space-y-3.5 pb-4">
+        <!-- 置頂總花費卡 ＋ 三分頁分段切換列 -->
+        <div class="sticky top-[80px] z-20 -mx-4 px-4 pt-2 pb-2 bg-[#f0f9ff]/95 backdrop-blur-md space-y-2">
+          <div class="card p-3.5 border-sky-200 shadow-md space-y-2.5">
             <div class="flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <div class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
@@ -354,8 +354,8 @@
                   <span>旅遊總花費</span>
                   <span id="expense-count-badge" class="bg-sky-100 text-sky-700 text-[10px] px-1.5 py-0.5 rounded-full font-bold">0 筆</span>
                 </div>
-                <div id="total-twd" class="text-3xl font-extrabold text-slate-900 font-mono tracking-tight mt-1.5 leading-none">NT$ 0</div>
-                <div class="text-xs font-medium text-slate-400 font-mono mt-1.5 flex items-center gap-1.5 flex-wrap">
+                <div id="total-twd" class="text-3xl font-extrabold text-slate-900 font-mono tracking-tight mt-1 leading-none">NT$ 0</div>
+                <div class="text-xs font-medium text-slate-400 font-mono mt-1 flex items-center gap-1.5 flex-wrap">
                   <span id="total-jpy">日幣合計 ¥0</span>
                   <span class="text-slate-300">·</span>
                   <span class="text-[11px] text-slate-400">匯率 <span id="rate-display">0.215</span></span>
@@ -365,56 +365,113 @@
                 <i class="fa-solid fa-plus"></i>
               </button>
             </div>
-            <!-- 個人視角即時欠款摘要條 -->
-            <div id="my-balance-banner" class="rounded-xl px-3 py-2 text-xs font-bold flex items-center justify-between gap-2 bg-slate-50 text-slate-600 border border-slate-100">
+            <!-- 個人視角即時欠款摘要條（點擊可直達分帳頁） -->
+            <div id="my-balance-banner" role="button" tabindex="0" title="點擊查看分帳詳情" class="cursor-pointer rounded-xl px-3 py-2 text-xs font-bold flex items-center justify-between gap-2 bg-slate-50 text-slate-600 border border-slate-100 transition hover:brightness-[0.98]">
               <span>載入分帳狀態中...</span>
             </div>
           </div>
-        </div>
 
-        <!-- 各分類支出統計分析卡片（交通 / 購物 / 用餐 / 景點） -->
-        <div class="card p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-            <h2 class="text-sm font-bold text-sky-900 flex items-center gap-1.5">
-              <i class="fa-solid fa-chart-pie text-sky-500"></i>各分類支出統計分析
-            </h2>
-            <button type="button" id="btn-reset-exp-cat-filter" class="hidden text-[11px] font-bold text-sky-600 bg-sky-50 hover:bg-sky-100 px-2.5 py-0.5 rounded-full transition">顯示全部</button>
-            <span id="exp-analytics-hint" class="text-[11px] text-slate-400">點分類可篩選明細</span>
+          <!-- 三分頁切換列：消費明細（預設）｜統計｜分帳 -->
+          <div class="grid grid-cols-3 gap-1 bg-white/95 p-1 rounded-2xl border border-sky-200/80 shadow-sm">
+            <button type="button" id="exp-subtab-btn-list" data-exp-subtab="list" class="py-2 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition bg-sky-600 text-white shadow-sm">
+              <i class="fa-solid fa-receipt text-[11px]"></i><span>消費明細</span>
+            </button>
+            <button type="button" id="exp-subtab-btn-stats" data-exp-subtab="stats" class="py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-600 hover:bg-slate-50">
+              <i class="fa-solid fa-chart-pie text-[11px]"></i><span>統計</span>
+            </button>
+            <button type="button" id="exp-subtab-btn-split" data-exp-subtab="split" class="py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-600 hover:bg-slate-50">
+              <i class="fa-solid fa-scale-balanced text-[11px]"></i><span>分帳</span>
+            </button>
           </div>
-          <div id="expense-category-analytics" class="space-y-3"></div>
         </div>
 
-        <!-- 分帳結算總覽卡片 -->
-        <div class="card p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-            <h2 class="text-sm font-bold text-sky-900 flex items-center gap-1.5">
-              <i class="fa-solid fa-scale-balanced text-emerald-500"></i>分帳結算總覽
-            </h2>
-            <div class="flex items-center gap-1.5">
-              <button id="btn-open-members" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-lg transition">
-                <i class="fa-solid fa-users mr-1"></i>成員
-              </button>
-              <button id="btn-copy-settlement" class="text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold px-2.5 py-1 rounded-lg transition">
-                <i class="fa-regular fa-copy mr-1"></i>複製結算
+        <!-- 子分頁 1：消費明細（預設顯示，緊貼置頂總花費與 + 按鈕） -->
+        <div id="exp-subtab-list" class="space-y-3">
+          <div class="card p-4">
+            <div class="flex justify-between items-center mb-2.5 pb-2 border-b border-slate-100">
+              <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-receipt text-sky-500 mr-1.5"></i>消費明細</h3>
+              <span id="expense-list-filter-summary" class="text-[11px] text-slate-400">點上方 + 換算或新增</span>
+            </div>
+            <div id="expense-cat-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-3 pb-0.5"></div>
+            <div id="expense-list" class="space-y-2.5 text-sm"></div>
+          </div>
+        </div>
+
+        <!-- 子分頁 2：統計（全團分類圓環圖 ＋ 個人實際消費與逐筆細項） -->
+        <div id="exp-subtab-stats" class="hidden space-y-4">
+          <!-- 卡片 2A：各分類支出統計分析 -->
+          <div class="card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <h2 class="text-sm font-bold text-sky-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-chart-pie text-sky-500"></i>各分類支出統計分析
+              </h2>
+              <button type="button" id="btn-reset-exp-cat-filter" class="hidden text-[11px] font-bold text-sky-600 bg-sky-50 hover:bg-sky-100 px-2.5 py-0.5 rounded-full transition">顯示全部</button>
+              <span id="exp-analytics-hint" class="text-[11px] text-slate-400">點分類看明細</span>
+            </div>
+            <div id="expense-category-analytics" class="space-y-3"></div>
+          </div>
+
+          <!-- 卡片 2B：個人實際消費統計（分帳完的實際花費與細項） -->
+          <div class="card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <h2 class="text-sm font-bold text-sky-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-user-check text-emerald-500"></i>個人實際消費（分帳後）
+              </h2>
+              <span class="text-[11px] text-slate-400">每人實際負擔細項</span>
+            </div>
+            <div id="expense-personal-stats" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- 子分頁 3：分帳（結算總覽 ＋ 誰先付了什麼 ＋ 透明計算過程） -->
+        <div id="exp-subtab-split" class="hidden space-y-4">
+          <!-- 卡片 3A：分帳結算總覽 -->
+          <div class="card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <h2 class="text-sm font-bold text-sky-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-scale-balanced text-emerald-500"></i>分帳結算總覽
+              </h2>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-open-members" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-lg transition">
+                  <i class="fa-solid fa-users mr-1"></i>成員
+                </button>
+                <button id="btn-copy-settlement" class="text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold px-2.5 py-1 rounded-lg transition">
+                  <i class="fa-regular fa-copy mr-1"></i>複製結算
+                </button>
+              </div>
+            </div>
+
+            <!-- 誰要給誰多少錢 -->
+            <div id="settlement-transfers" class="space-y-2"></div>
+
+            <!-- 各成員墊付與應分攤摘要 -->
+            <div id="settlement-members" class="pt-2 border-t border-slate-100 space-y-1.5"></div>
+          </div>
+
+          <!-- 卡片 3B：誰先付了什麼項目（依付款人列出代墊清單） -->
+          <div class="card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <h2 class="text-sm font-bold text-sky-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-hand-holding-dollar text-amber-500"></i>誰先付了什麼項目
+              </h2>
+              <span class="text-[11px] text-slate-400">各成員墊付明細</span>
+            </div>
+            <div id="settlement-paid-details" class="space-y-2.5"></div>
+          </div>
+
+          <!-- 卡片 3C：透明分帳計算過程 -->
+          <div class="card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <h2 class="text-sm font-bold text-sky-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-calculator text-sky-500"></i>分帳計算過程
+              </h2>
+              <button type="button" id="btn-toggle-split-calc" class="text-[11px] font-bold text-sky-600 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                <span id="split-calc-toggle-text">收合</span>
+                <i id="split-calc-toggle-icon" class="fa-solid fa-chevron-up text-[10px]"></i>
               </button>
             </div>
+            <div id="settlement-calculation-steps" class="space-y-3"></div>
           </div>
-
-          <!-- 誰要給誰多少錢 -->
-          <div id="settlement-transfers" class="space-y-2"></div>
-
-          <!-- 各成員墊付與應分攤明細 -->
-          <div id="settlement-members" class="pt-2 border-t border-slate-100 space-y-1.5"></div>
-        </div>
-
-        <!-- 消費紀錄列表 -->
-        <div class="card p-4">
-          <div class="flex justify-between items-center mb-2.5 pb-2 border-b border-slate-100">
-            <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-receipt text-sky-500 mr-1.5"></i>消費明細</h3>
-            <span id="expense-list-filter-summary" class="text-[11px] text-slate-400">點上方 + 換算或新增</span>
-          </div>
-          <div id="expense-cat-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-3 pb-0.5"></div>
-          <div id="expense-list" class="space-y-2.5 text-sm"></div>
         </div>
       </section>
 
@@ -559,7 +616,7 @@
   </div>
 
   <!-- 懸浮匯率換算與記帳 Modal -->
-  <div id="modal-expense" class="fixed inset-0 bg-slate-900/55 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="modal-expense" class="fixed inset-0 bg-slate-900/55 z-[60] hidden items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-md p-5 space-y-3.5 max-h-[92vh] overflow-y-auto shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 id="modal-expense-title" class="font-bold text-base text-slate-800 flex items-center gap-2">
@@ -1360,8 +1417,12 @@
     let viewerTicketLabel = '';
     let viewerCouponIndex = 0;
     let currentSplitMode = 'equal';
+    let expenseSubTab = 'list'; // 'list' | 'stats' | 'split'
     let expenseCategoryFilter = 'all'; // 'all' | 'transport' | 'shopping' | 'food' | 'spot'
     let editingExpenseCategory = 'food';
+    let personalStatsMemberId = '';
+    let lastSavedExpenseId = null;
+    let splitCalcStepsExpanded = true;
     let memberAutoRegistered = false;
     let firebaseApp = null;
     let auth = null;
@@ -3223,7 +3284,13 @@
               <i class="${catMeta.icon} text-[10px]"></i>
               <span>${escapeHtml(catBadgeText)}</span>
             </span>
-            <div class="text-base font-extrabold text-slate-900 break-words leading-snug">${escapeHtml(item.title)}</div>
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="text-base font-extrabold text-slate-900 break-words leading-snug flex-1 min-w-0">${escapeHtml(item.title)}</div>
+              <button type="button" id="btn-it-detail-quick-expense" class="shrink-0 inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl shadow-sm transition" title="帶入此景點分類與名稱快速記帳">
+                <i class="fa-solid fa-coins text-[11px]"></i>
+                <span>快速記帳</span>
+              </button>
+            </div>
           </div>
 
           ${tickets.length ? `
@@ -3267,6 +3334,16 @@
           ` : ''}
         </div>
       `;
+
+      const quickExpenseBtn = document.getElementById('btn-it-detail-quick-expense');
+      if (quickExpenseBtn) {
+        quickExpenseBtn.addEventListener('click', () => {
+          openExpenseModal(null, {
+            category: catKey,
+            note: String(item.title || '').trim()
+          });
+        });
+      }
 
       const openTicketsBtn = document.getElementById('btn-it-detail-open-tickets');
       if (openTicketsBtn && item.id) {
@@ -5513,7 +5590,7 @@
       return { list, statsMap, sumJpy, sumTwd };
     }
 
-    function openExpenseModal(editIdx = null) {
+    function openExpenseModal(editIdx = null, prefill = null) {
       editingExpenseIdx = typeof editIdx === 'number' ? editIdx : null;
       const rate = appState.expenses.fxRate || 0.215;
       document.getElementById('fx-rate').value = rate;
@@ -5535,13 +5612,17 @@
         populateExpenseModalMembers(item.paidBy, item.splitBetween, target);
         setSplitModeUI(mode);
       } else {
-        document.getElementById('modal-expense-title').innerHTML = '<i class="fa-solid fa-coins text-amber-500"></i>新增記帳 / 匯率換算';
+        const hasPrefill = Boolean(prefill && typeof prefill === 'object');
+        document.getElementById('modal-expense-title').innerHTML = hasPrefill
+          ? '<i class="fa-solid fa-coins text-emerald-500"></i>快速記帳 / 匯率換算'
+          : '<i class="fa-solid fa-coins text-amber-500"></i>新增記帳 / 匯率換算';
         document.getElementById('btn-add-expense-label').textContent = '儲存記帳';
         document.getElementById('calc-jpy').value = '';
         document.getElementById('calc-twd').value = '';
-        document.getElementById('exp-note').value = '';
+        document.getElementById('exp-note').value = hasPrefill ? String(prefill.note || '').trim() : '';
         document.getElementById('exp-datetime').value = toLocalDateTimeInputValue(new Date());
-        editingExpenseCategory = expenseCategoryFilter !== 'all' ? expenseCategoryFilter : 'food';
+        const prefillCat = hasPrefill ? normalizeExpenseCategory(prefill.category) : '';
+        editingExpenseCategory = prefillCat || (expenseCategoryFilter !== 'all' ? expenseCategoryFilter : 'food');
         populateExpenseModalMembers(getMyMemberId(), null, '');
         setSplitModeUI('equal');
       }
@@ -5551,6 +5632,12 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       updateExpenseSplitPreview();
+      if (prefill) {
+        requestAnimationFrame(() => {
+          const jpyInput = document.getElementById('calc-jpy');
+          if (jpyInput) jpyInput.focus();
+        });
+      }
     }
 
     function closeExpenseModal() {
@@ -5590,10 +5677,13 @@
       }
 
       const nextItems = [...appState.expenses.items];
+      let savedItemId = null;
       if (editingExpenseIdx !== null && nextItems[editingExpenseIdx]) {
         const old = nextItems[editingExpenseIdx];
+        savedItemId = old.id ?? Date.now();
         nextItems[editingExpenseIdx] = {
           ...old,
+          id: savedItemId,
           category,
           jpy,
           note,
@@ -5605,8 +5695,9 @@
           editedByEmail: currentUser?.email || ''
         };
       } else {
+        savedItemId = Date.now();
         nextItems.unshift({
-          id: Date.now(),
+          id: savedItemId,
           category,
           jpy,
           note,
@@ -5628,10 +5719,30 @@
       };
 
       const wasEditing = editingExpenseIdx !== null;
+      lastSavedExpenseId = savedItemId;
+      clearTimeout(saveExpenseFromModal._hlTimer);
+      saveExpenseFromModal._hlTimer = setTimeout(() => {
+        if (lastSavedExpenseId === savedItemId) {
+          lastSavedExpenseId = null;
+          renderExpenses();
+        }
+      }, 2400);
+
+      // 若目前套用之分類篩選不包含剛新增的項目，自動切回「全部」
+      if (expenseCategoryFilter !== 'all' && expenseCategoryFilter !== category) {
+        expenseCategoryFilter = 'all';
+      }
       closeExpenseModal();
+      if (currentTab === 'currency') {
+        setExpenseSubTab('list', false);
+      }
       renderExpenses();
       await saveSection('expenses', appState.expenses);
-      showToast(wasEditing ? '記帳已更新並同步' : '記帳已儲存並同步');
+      showToast(
+        wasEditing
+          ? '記帳已更新並同步'
+          : (currentTab === 'currency' ? '記帳已儲存並同步' : '已快速記帳並同步（可至記帳頁查看）')
+      );
     }
 
     async function deleteExpense(idx) {
@@ -5643,7 +5754,26 @@
       showToast('已刪除記帳');
     }
 
-    // --- 分帳核心計算 ---
+    // --- 記帳三分頁切換（消費明細｜統計｜分帳） ---
+    function setExpenseSubTab(subTab, scrollTop = false) {
+      const valid = ['list', 'stats', 'split'].includes(subTab) ? subTab : 'list';
+      expenseSubTab = valid;
+      ['list', 'stats', 'split'].forEach(k => {
+        const pane = document.getElementById(`exp-subtab-${k}`);
+        const btn = document.getElementById(`exp-subtab-btn-${k}`);
+        if (pane) pane.classList.toggle('hidden', k !== valid);
+        if (btn) {
+          btn.className = k === valid
+            ? 'py-2 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition bg-sky-600 text-white shadow-sm'
+            : 'py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-600 hover:bg-slate-50';
+        }
+      });
+      if (scrollTop) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // --- 分帳核心計算（同時產出每人墊付明細、個人實際消費細項與透明計算步驟） ---
     function computeSettlement() {
       const rate = appState.expenses.fxRate || 0.215;
       const members = getMembersList();
@@ -5661,7 +5791,9 @@
             paidJpy: 0,
             owedTwd: 0,
             owedJpy: 0,
-            netTwd: 0
+            netTwd: 0,
+            paidItems: [],
+            owedItems: []
           });
         }
         return statsMap.get(id);
@@ -5672,10 +5804,13 @@
       let totalJpy = 0;
       let totalTwd = 0;
       let unsplitCount = 0;
+      const breakdownSteps = [];
 
-      appState.expenses.items.forEach(item => {
+      appState.expenses.items.forEach((item, origIdx) => {
         const jpy = Number(item.jpy) || 0;
         const twd = Math.round(jpy * rate);
+        const dt = parseExpenseDateTime(item);
+        const catKey = resolveExpenseCategory(item);
         totalJpy += jpy;
         totalTwd += twd;
 
@@ -5683,30 +5818,69 @@
         const participants = Array.isArray(item.splitBetween)
           ? item.splitBetween.map(normalizeMemberId).filter(Boolean)
           : [];
+        const splitMode = item.splitMode || 'equal';
 
         if (!payer || !participants.length) {
           unsplitCount += 1;
+          breakdownSteps.push({
+            origIdx, item, dt, catKey, twd, jpy, payer: '', participants: [],
+            splitMode: 'unsplit', shareTwd: 0, shareJpy: 0
+          });
           return;
         }
+
+        const shareTwd = twd / participants.length;
+        const shareJpy = jpy / participants.length;
 
         const payerStat = ensureStat(payer);
         payerStat.paidTwd += twd;
         payerStat.paidJpy += jpy;
+        payerStat.paidItems.push({
+          origIdx, item, dt, catKey, twd, jpy, splitMode, participants, shareTwd, shareJpy
+        });
 
-        const shareTwd = twd / participants.length;
-        const shareJpy = jpy / participants.length;
         participants.forEach(pid => {
           const pStat = ensureStat(pid);
           pStat.owedTwd += shareTwd;
           pStat.owedJpy += shareJpy;
+          pStat.owedItems.push({
+            origIdx, item, dt, catKey,
+            totalTwd: twd,
+            totalJpy: jpy,
+            shareTwd,
+            shareJpy,
+            payer,
+            splitMode,
+            participants
+          });
+        });
+
+        breakdownSteps.push({
+          origIdx, item, dt, catKey, twd, jpy, payer, participants, splitMode, shareTwd, shareJpy
         });
       });
 
-      const memberStats = Array.from(statsMap.values()).map(s => ({
-        ...s,
-        owedTwdRounded: Math.round(s.owedTwd),
-        netTwd: Math.round(s.paidTwd - s.owedTwd)
-      }));
+      const memberStats = Array.from(statsMap.values()).map(s => {
+        const sortByTimeDesc = (a, b) => {
+          const cmp = b.dt.sortKey.localeCompare(a.dt.sortKey);
+          if (cmp !== 0) return cmp;
+          return (Number(b.item.id) || 0) - (Number(a.item.id) || 0);
+        };
+        return {
+          ...s,
+          paidItems: [...s.paidItems].sort(sortByTimeDesc),
+          owedItems: [...s.owedItems].sort(sortByTimeDesc),
+          owedTwdRounded: Math.round(s.owedTwd),
+          owedJpyRounded: Math.round(s.owedJpy),
+          netTwd: Math.round(s.paidTwd - s.owedTwd)
+        };
+      });
+
+      breakdownSteps.sort((a, b) => {
+        const cmp = b.dt.sortKey.localeCompare(a.dt.sortKey);
+        if (cmp !== 0) return cmp;
+        return (Number(b.item.id) || 0) - (Number(a.item.id) || 0);
+      });
 
       // 貪婪配對最小轉帳次數
       const debtors = memberStats
@@ -5739,7 +5913,7 @@
         if (c.amount <= 1) j++;
       }
 
-      return { totalJpy, totalTwd, memberStats, transfers, unsplitCount, rate };
+      return { totalJpy, totalTwd, memberStats, transfers, unsplitCount, rate, breakdownSteps };
     }
 
     function getExpenseSplitBadge(item, twd, myId) {
@@ -5952,8 +6126,339 @@
       }
     }
 
+    // --- 統計分頁：個人實際消費統計（分帳後）與逐筆細項 ---
+    function renderPersonalExpenseStats(settlement) {
+      const box = document.getElementById('expense-personal-stats');
+      if (!box) return;
+      const { memberStats, totalTwd } = settlement;
+      const myId = getMyMemberId();
+
+      if (!memberStats.length) {
+        box.innerHTML = '<div class="text-center text-slate-400 text-xs py-6">尚無成員消費資料</div>';
+        return;
+      }
+
+      // 預設選中「我」，若使用者已切換看其他成員則維持該成員
+      if (!personalStatsMemberId || !memberStats.some(m => m.id === personalStatsMemberId)) {
+        personalStatsMemberId = memberStats.some(m => m.id === myId) ? myId : memberStats[0].id;
+      }
+      const cur = memberStats.find(m => m.id === personalStatsMemberId) || memberStats[0];
+
+      // 成員切換膠囊列
+      const memberTabsHtml = memberStats.map(m => {
+        const active = m.id === cur.id;
+        return `
+          <button type="button" data-personal-member="${escapeHtml(m.id)}" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+            <span>${escapeHtml(m.name)}${m.id === myId ? ' (我)' : ''}</span>
+            <span class="text-[10px] font-mono ${active ? 'text-emerald-100' : 'text-slate-400'}">NT$ ${m.owedTwdRounded.toLocaleString()}</span>
+          </button>
+        `;
+      }).join('');
+
+      // 計算該成員四大分類個人實際消費
+      const personalCatTotals = {};
+      EXPENSE_CATEGORY_ORDER.forEach(k => { personalCatTotals[k] = { twd: 0, jpy: 0, count: 0 }; });
+      cur.owedItems.forEach(entry => {
+        const slot = personalCatTotals[entry.catKey] || personalCatTotals.food;
+        slot.twd += entry.shareTwd;
+        slot.jpy += entry.shareJpy;
+        slot.count += 1;
+      });
+      const personalTotalTwd = cur.owedTwdRounded;
+      const personalTotalJpy = cur.owedJpyRounded;
+      const shareOfTripPct = totalTwd > 0 ? ((cur.owedTwd / totalTwd) * 100).toFixed(1) : '0.0';
+
+      const personalStackedHtml = personalTotalTwd > 0
+        ? `<div class="w-full h-2 rounded-full bg-slate-200/70 overflow-hidden flex gap-[1px]">
+             ${EXPENSE_CATEGORY_ORDER.filter(k => personalCatTotals[k].twd > 0).map(k => {
+               const meta = EXPENSE_CATEGORY_META[k];
+               const pct = cur.owedTwd > 0 ? (personalCatTotals[k].twd / cur.owedTwd) * 100 : 0;
+               return `<div style="width: ${pct.toFixed(2)}%; background-color: ${meta.hex};" class="h-full"></div>`;
+             }).join('')}
+           </div>`
+        : '<div class="w-full h-2 rounded-full bg-slate-200/70"></div>';
+
+      const personalCatGridHtml = EXPENSE_CATEGORY_ORDER.map(k => {
+        const meta = EXPENSE_CATEGORY_META[k];
+        const st = personalCatTotals[k];
+        const twdVal = Math.round(st.twd);
+        return `
+          <div class="bg-white border border-slate-100 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-1">
+            <span class="flex items-center gap-1 text-[11px] font-bold text-slate-700">
+              <span class="w-2 h-2 rounded-full ${meta.dotClass}"></span>${meta.label}
+            </span>
+            <span class="text-[11px] font-mono font-extrabold text-slate-800">NT$ ${twdVal.toLocaleString()}</span>
+          </div>
+        `;
+      }).join('');
+
+      const itemsHtml = cur.owedItems.length
+        ? cur.owedItems.map(entry => {
+            const meta = EXPENSE_CATEGORY_META[entry.catKey] || EXPENSE_CATEGORY_META.food;
+            const myShareTwd = Math.round(entry.shareTwd);
+            const myShareJpy = Math.round(entry.shareJpy);
+            const payerName = getMemberName(entry.payer) + (entry.payer === myId ? '(我)' : '');
+            let splitDesc = '';
+            if (entry.splitMode === 'personal' || (entry.participants.length === 1 && entry.payer === cur.id)) {
+              splitDesc = '個人自付（不分帳）';
+            } else if (entry.splitMode === 'for_other') {
+              splitDesc = `由 ${payerName} 代墊全額`;
+            } else {
+              splitDesc = `${entry.participants.length} 人平分｜原價 NT$ ${entry.totalTwd.toLocaleString()}（${payerName} 先付）`;
+            }
+            return `
+              <div class="p-2.5 rounded-xl bg-slate-50/80 border border-slate-100 ${meta.cardBorderClass} flex items-start justify-between gap-2">
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${meta.badgeClass}">
+                      <i class="${meta.icon} text-[9px]"></i>${meta.label}
+                    </span>
+                    <span class="text-xs font-bold text-slate-800 break-words">${escapeHtml(entry.item.note)}</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500 leading-snug">${escapeHtml(splitDesc)}</div>
+                  <div class="text-[10px] font-mono text-slate-400">${escapeHtml(entry.dt.dateKey)} ${escapeHtml(entry.dt.timeStr)}</div>
+                </div>
+                <div class="text-right shrink-0 flex flex-col items-end gap-1">
+                  <div>
+                    <div class="text-sm font-extrabold font-mono text-slate-900 leading-tight">NT$ ${myShareTwd.toLocaleString()}</div>
+                    <div class="text-[10px] font-mono text-slate-400">¥${myShareJpy.toLocaleString()}</div>
+                  </div>
+                  <button type="button" data-edit-expense="${entry.origIdx}" class="text-[10px] text-slate-400 hover:text-sky-600 px-1" aria-label="編輯此消費" title="編輯此消費">
+                    <i class="fa-solid fa-pen"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="text-center text-slate-400 text-xs py-5 bg-slate-50 rounded-xl">${escapeHtml(cur.name)} 目前尚無實際分攤之消費細項</div>`;
+
+      box.innerHTML = `
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          ${memberTabsHtml}
+        </div>
+
+        <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold text-emerald-800">
+                ${escapeHtml(cur.name)}${cur.id === myId ? ' (我)' : ''} 的實際消費（分帳後）
+              </div>
+              <div class="text-2xl font-extrabold font-mono text-slate-900 leading-tight mt-0.5">NT$ ${personalTotalTwd.toLocaleString()}</div>
+              <div class="text-[11px] font-mono text-slate-500 mt-0.5">約 ¥${personalTotalJpy.toLocaleString()} · 共 ${cur.owedItems.length} 筆</div>
+            </div>
+            <span class="text-[11px] font-mono font-extrabold bg-white border border-emerald-200 text-emerald-700 px-2.5 py-1 rounded-full shrink-0">
+              占總額 ${shareOfTripPct}%
+            </span>
+          </div>
+          ${personalStackedHtml}
+          <div class="grid grid-cols-2 gap-1.5">
+            ${personalCatGridHtml}
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold text-slate-500 px-0.5">個人實際消費細項（依時間排序）</div>
+          ${itemsHtml}
+        </div>
+      `;
+    }
+
+    // --- 分帳分頁：誰先付了什麼 ＋ 透明計算過程 ---
+    function renderSettlementDetails(settlement) {
+      const paidBox = document.getElementById('settlement-paid-details');
+      const calcBox = document.getElementById('settlement-calculation-steps');
+      const toggleText = document.getElementById('split-calc-toggle-text');
+      const toggleIcon = document.getElementById('split-calc-toggle-icon');
+      const myId = getMyMemberId();
+      const { memberStats, transfers, breakdownSteps, unsplitCount } = settlement;
+
+      // 卡片 3B：誰先付了什麼項目
+      if (paidBox) {
+        if (!memberStats.length || !appState.expenses.items.length) {
+          paidBox.innerHTML = '<div class="text-center text-slate-400 text-xs py-5 bg-slate-50 rounded-xl">尚無消費紀錄，新增記帳後即可查看各成員先付項目</div>';
+        } else {
+          paidBox.innerHTML = memberStats.map(s => {
+            const isMe = s.id === myId;
+            const listHtml = s.paidItems.length
+              ? s.paidItems.map(p => {
+                  const meta = EXPENSE_CATEGORY_META[p.catKey] || EXPENSE_CATEGORY_META.food;
+                  let modeTag = '';
+                  if (p.splitMode === 'personal' || (p.participants.length === 1 && p.participants[0] === s.id)) {
+                    modeTag = '<span class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">個人不分帳</span>';
+                  } else if (p.splitMode === 'for_other') {
+                    const targetName = getMemberName(p.participants[0]);
+                    modeTag = `<span class="text-[10px] font-semibold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">幫 ${escapeHtml(targetName)} 代墊</span>`;
+                  } else {
+                    modeTag = `<span class="text-[10px] font-semibold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded">${p.participants.length} 人平分</span>`;
+                  }
+                  return `
+                    <div class="flex items-start justify-between gap-2 bg-white border border-slate-100 rounded-xl px-2.5 py-2">
+                      <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${meta.badgeClass}">
+                            <i class="${meta.icon} text-[9px]"></i>${meta.label}
+                          </span>
+                          <span class="text-xs font-bold text-slate-800 break-words">${escapeHtml(p.item.note)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          ${modeTag}
+                          <span class="text-[10px] font-mono text-slate-400">${escapeHtml(p.dt.dateKey)} ${escapeHtml(p.dt.timeStr)}</span>
+                        </div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="text-xs font-extrabold font-mono text-slate-900">NT$ ${p.twd.toLocaleString()}</div>
+                        <div class="text-[10px] font-mono text-slate-400">¥${p.jpy.toLocaleString()}</div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')
+              : '<div class="text-[11px] text-slate-400 bg-white/80 rounded-xl px-3 py-2">尚未先墊付任何項目</div>';
+
+            return `
+              <div class="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-6 h-6 rounded-full ${isMe ? 'bg-sky-600 text-white' : 'bg-slate-700 text-white'} text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                      ${escapeHtml(s.name.slice(0, 1))}
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-extrabold text-slate-800 truncate">
+                        ${escapeHtml(s.name)}${isMe ? ' <span class="text-sky-600">(我)</span>' : ''}
+                      </div>
+                      <div class="text-[10px] text-slate-500">先付了 ${s.paidItems.length} 筆項目</div>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-sm font-extrabold font-mono text-slate-900">NT$ ${s.paidTwd.toLocaleString()}</div>
+                    <div class="text-[10px] font-mono text-slate-400">¥${s.paidJpy.toLocaleString()}</div>
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  ${listHtml}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 卡片 3C：透明分帳計算過程（3 步驟完整推導）
+      if (toggleText) toggleText.textContent = splitCalcStepsExpanded ? '收合' : '展開';
+      if (toggleIcon) toggleIcon.className = splitCalcStepsExpanded ? 'fa-solid fa-chevron-up text-[10px]' : 'fa-solid fa-chevron-down text-[10px]';
+      if (!calcBox) return;
+      calcBox.classList.toggle('hidden', !splitCalcStepsExpanded);
+
+      if (!appState.expenses.items.length) {
+        calcBox.innerHTML = '<div class="text-center text-slate-400 text-xs py-5 bg-slate-50 rounded-xl">尚無消費紀錄，記帳後將自動顯示完整計算過程</div>';
+        return;
+      }
+
+      // Step 1：逐筆拆帳明細
+      const step1Html = breakdownSteps.map((st, idx) => {
+        const meta = EXPENSE_CATEGORY_META[st.catKey] || EXPENSE_CATEGORY_META.food;
+        if (st.splitMode === 'unsplit') {
+          return `
+            <div class="text-[11px] bg-amber-50/70 border border-amber-200/70 rounded-xl p-2.5 text-amber-800">
+              <span class="font-bold">${idx + 1}. ${escapeHtml(st.item.note)}</span>（NT$ ${st.twd.toLocaleString()}）→ 未設定付款人或分攤成員，未納入分帳。
+            </div>
+          `;
+        }
+        const payerName = getMemberName(st.payer) + (st.payer === myId ? '(我)' : '');
+        const shareRounded = Math.round(st.shareTwd);
+        let formulaHtml = '';
+        if (st.splitMode === 'personal' || (st.participants.length === 1 && st.participants[0] === st.payer)) {
+          formulaHtml = `<span class="text-slate-500">個人不分帳 → ${escapeHtml(payerName)} 墊付 NT$ ${st.twd.toLocaleString()}、自攤 NT$ ${st.twd.toLocaleString()}（淨額 NT$ 0）</span>`;
+        } else if (st.splitMode === 'for_other') {
+          const targetName = getMemberName(st.participants[0]) + (st.participants[0] === myId ? '(我)' : '');
+          formulaHtml = `<span class="text-amber-800 font-semibold">${escapeHtml(payerName)} 代墊全額 → ${escapeHtml(targetName)} 應分攤 NT$ ${st.twd.toLocaleString()}</span>`;
+        } else {
+          const pNames = st.participants.map(pid => getMemberName(pid) + (pid === myId ? '(我)' : '')).join('、');
+          const others = st.participants.filter(pid => pid !== st.payer).map(pid => getMemberName(pid));
+          const oweNote = others.length ? `（${others.join('、')} 各欠 ${getMemberName(st.payer)} NT$ ${shareRounded.toLocaleString()}）` : '';
+          formulaHtml = `<span class="text-sky-800 font-semibold">${escapeHtml(pNames)} 共 ${st.participants.length} 人平分：NT$ ${st.twd.toLocaleString()} ÷ ${st.participants.length} ＝ 每人 NT$ ${shareRounded.toLocaleString()}</span><span class="text-slate-500">${escapeHtml(oweNote)}</span>`;
+        }
+        return `
+          <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5 text-[11px] space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-slate-800 truncate">
+                <span class="font-mono text-slate-400 mr-1">${idx + 1}.</span>
+                <span class="inline-block w-2 h-2 rounded-full mr-1 ${meta.dotClass}"></span>${escapeHtml(st.item.note)}
+              </div>
+              <span class="font-mono font-bold text-slate-700 shrink-0">NT$ ${st.twd.toLocaleString()}</span>
+            </div>
+            <div class="text-slate-500">先付：<span class="font-semibold text-slate-700">${escapeHtml(payerName)}</span></div>
+            <div class="leading-relaxed">${formulaHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Step 2：每人淨額公式（已先墊付 - 應分攤 = 應收 / 應付）
+      const step2Html = memberStats.map(s => {
+        const isMe = s.id === myId;
+        const resultClass = s.netTwd > 1
+          ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+          : s.netTwd < -1
+            ? 'text-rose-700 bg-rose-50 border-rose-200'
+            : 'text-slate-600 bg-slate-100 border-slate-200';
+        const resultLabel = s.netTwd > 1
+          ? `應收回 +NT$ ${s.netTwd.toLocaleString()}`
+          : s.netTwd < -1
+            ? `需支付 -NT$ ${Math.abs(s.netTwd).toLocaleString()}`
+            : '已平衡 NT$ 0';
+        return `
+          <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5 text-[11px] space-y-1">
+            <div class="font-bold text-slate-800">${escapeHtml(s.name)}${isMe ? ' <span class="text-sky-600">(我)</span>' : ''}</div>
+            <div class="font-mono text-slate-600 flex flex-wrap items-center gap-1">
+              <span>已墊付 NT$ ${s.paidTwd.toLocaleString()}</span>
+              <span class="text-slate-400">−</span>
+              <span>應分攤 NT$ ${s.owedTwdRounded.toLocaleString()}</span>
+              <span class="text-slate-400">＝</span>
+              <span class="px-1.5 py-0.5 rounded-md border font-extrabold ${resultClass}">${resultLabel}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Step 3：最終相抵結論
+      const step3Html = !transfers.length
+        ? `<div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 text-xs font-bold text-emerald-800"><i class="fa-solid fa-circle-check mr-1"></i>大家墊付與應分攤金額已完全相抵，無需轉帳！${unsplitCount ? `（另有 ${unsplitCount} 筆未指定分帳）` : ''}</div>`
+        : transfers.map(t => `
+            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-2.5 text-xs font-bold text-sky-900 flex items-center justify-between gap-2">
+              <span>${escapeHtml(getMemberName(t.from))}${t.from === myId ? '(我)' : ''} → 轉給 ${escapeHtml(getMemberName(t.to))}${t.to === myId ? '(我)' : ''}</span>
+              <span class="font-mono font-extrabold text-sky-700 shrink-0">NT$ ${t.twd.toLocaleString()}</span>
+            </div>
+          `).join('');
+
+      calcBox.innerHTML = `
+        <div class="space-y-1.5">
+          <div class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-mono flex items-center justify-center">1</span>
+            <span>第一步：逐筆拆帳計算（共 ${breakdownSteps.length} 筆）</span>
+          </div>
+          <div class="space-y-1.5">${step1Html}</div>
+        </div>
+
+        <div class="space-y-1.5 pt-1">
+          <div class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-mono flex items-center justify-center">2</span>
+            <span>第二步：每人收支相抵（已先墊付 − 應分攤）</span>
+          </div>
+          <div class="space-y-1.5">${step2Html}</div>
+        </div>
+
+        <div class="space-y-1.5 pt-1">
+          <div class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-mono flex items-center justify-center">3</span>
+            <span>第三步：最終結算轉帳</span>
+          </div>
+          <div class="space-y-1.5">${step3Html}</div>
+        </div>
+      `;
+    }
+
     function renderExpenses() {
-      const { totalJpy, totalTwd, memberStats, transfers, unsplitCount, rate } = computeSettlement();
+      const settlement = computeSettlement();
+      const { totalJpy, totalTwd, memberStats, transfers, unsplitCount, rate } = settlement;
       const myId = getMyMemberId();
 
       // 1. 置頂總花費卡（台幣大深色為主、日幣小淺色為輔）
@@ -5963,8 +6468,12 @@
       updateFxRatePreviewText(rate);
       document.getElementById('expense-count-badge').textContent = `${appState.expenses.items.length} 筆`;
 
-      // 1.5 各分類支出統計分析（交通 / 購物 / 用餐 / 景點）
+      // 1.5 統計分頁：各分類支出分析 ＋ 個人實際消費（分帳後）
       renderExpenseCategoryAnalytics(rate);
+      renderPersonalExpenseStats(settlement);
+
+      // 1.6 分帳分頁：誰先付了什麼 ＋ 透明計算過程
+      renderSettlementDetails(settlement);
 
       // 2. 置頂個人視角分帳摘要條
       const banner = document.getElementById('my-balance-banner');
@@ -6131,9 +6640,10 @@
             ? `${getMemberName(creatorEmail)} (${creatorEmail})`
             : (e.createdByName || '未記錄帳號');
           const { modeLabel, modeClass, myImpactHtml } = getExpenseSplitBadge(e, amountTwd, myId);
+          const isJustSaved = lastSavedExpenseId !== null && String(e.id) === String(lastSavedExpenseId);
 
           return `
-            <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100 ${catMeta.cardBorderClass} space-y-1.5">
+            <div class="p-3 rounded-xl border ${catMeta.cardBorderClass} space-y-1.5 transition ${isJustSaved ? 'bg-emerald-50/85 border-emerald-300 ring-2 ring-emerald-300/70' : 'bg-slate-50/70 border-slate-100'}">
               <div class="flex justify-between items-start gap-2">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5 flex-wrap">
@@ -6141,6 +6651,7 @@
                     <span class="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${catMeta.badgeClass}">
                       <i class="${catMeta.icon} text-[9px]"></i>${catMeta.label}
                     </span>
+                    ${isJustSaved ? '<span class="text-[10px] font-extrabold bg-emerald-600 text-white px-1.5 py-0.5 rounded-full shrink-0">已儲存</span>' : ''}
                     <div class="font-bold text-slate-800 text-sm break-words">${escapeHtml(e.note)}</div>
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
@@ -6624,6 +7135,9 @@
           requestAnimationFrame(() => updateItineraryTimelinePosition());
         });
       }
+      if (tabId === 'currency') {
+        setExpenseSubTab('list', false);
+      }
       updateItineraryFabVisibility();
     }
 
@@ -7053,6 +7567,30 @@
       if (delBtn) deleteExpense(Number(delBtn.dataset.deleteExpense));
     });
 
+    // 記帳三分頁切換（消費明細｜統計｜分帳）與互動事件
+    document.querySelectorAll('[data-exp-subtab]').forEach(btn => {
+      btn.addEventListener('click', () => setExpenseSubTab(btn.dataset.expSubtab, true));
+    });
+    document.getElementById('my-balance-banner').addEventListener('click', () => {
+      setExpenseSubTab('split', true);
+    });
+    document.getElementById('btn-toggle-split-calc').addEventListener('click', () => {
+      splitCalcStepsExpanded = !splitCalcStepsExpanded;
+      renderExpenses();
+    });
+    document.getElementById('expense-personal-stats').addEventListener('click', (e) => {
+      const memBtn = e.target.closest('[data-personal-member]');
+      if (memBtn) {
+        personalStatsMemberId = memBtn.dataset.personalMember;
+        renderExpenses();
+        return;
+      }
+      const editBtn = e.target.closest('[data-edit-expense]');
+      if (editBtn) {
+        openExpenseModal(Number(editBtn.dataset.editExpense));
+      }
+    });
+
     // 記帳分類選擇與統計分析點擊篩選事件
     document.getElementById('exp-cat-picker').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-pick-exp-cat]');
@@ -7060,21 +7598,24 @@
       editingExpenseCategory = normalizeExpenseCategory(btn.dataset.pickExpCat) || 'food';
       updateExpenseModalCategoryUI();
     });
-    const toggleExpenseCatFilter = (targetKey) => {
+    const toggleExpenseCatFilter = (targetKey, switchToList = false) => {
       if (targetKey === 'all') {
         expenseCategoryFilter = 'all';
       } else {
         expenseCategoryFilter = expenseCategoryFilter === targetKey ? 'all' : targetKey;
       }
       renderExpenses();
+      if (switchToList && expenseCategoryFilter !== 'all') {
+        setExpenseSubTab('list', true);
+      }
     };
     document.getElementById('expense-category-analytics').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-filter-exp-cat]');
-      if (btn) toggleExpenseCatFilter(btn.dataset.filterExpCat);
+      if (btn) toggleExpenseCatFilter(btn.dataset.filterExpCat, true);
     });
     document.getElementById('expense-cat-filter-bar').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-filter-exp-cat]');
-      if (btn) toggleExpenseCatFilter(btn.dataset.filterExpCat);
+      if (btn) toggleExpenseCatFilter(btn.dataset.filterExpCat, false);
     });
     document.getElementById('btn-reset-exp-cat-filter').addEventListener('click', () => {
       expenseCategoryFilter = 'all';
